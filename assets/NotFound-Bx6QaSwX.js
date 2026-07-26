@@ -1,0 +1,11 @@
+import{c as t,r,j as e}from"./index-C4JfvGQf.js";import{u as l,B as o}from"./useRouter-5NIlqt0N.js";import{C as n,a as i}from"./card-BPwbt9cn.js";import{s as c}from"./seo-EAqRFh8b.js";/**
+ * @license lucide-react v0.439.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const d=t("CircleAlert",[["circle",{cx:"12",cy:"12",r:"10",key:"1mglay"}],["line",{x1:"12",x2:"12",y1:"8",y2:"12",key:"1pkeuh"}],["line",{x1:"12",x2:"12.01",y1:"16",y2:"16",key:"4dfq90"}]]);/**
+ * @license lucide-react v0.439.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const m=t("House",[["path",{d:"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8",key:"5wwlr5"}],["path",{d:"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",key:"1d0kgt"}]]);function h(){const{navigate:s,currentPath:a}=l();return r.useEffect(()=>{c({title:"Pagina non trovata | Incontri di Bakeka",description:"La pagina richiesta non esiste o non è più disponibile.",path:a,robots:"noindex,nofollow"})},[a]),e.jsx("div",{className:"min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-purple-50 to-slate-100 dark:from-slate-900 dark:to-slate-800",children:e.jsx(n,{className:"w-full max-w-lg mx-4 shadow-xl border-0 bg-white/80 dark:bg-card/80 backdrop-blur-sm",children:e.jsxs(i,{className:"pt-8 pb-8 text-center",children:[e.jsx("div",{className:"flex justify-center mb-6",children:e.jsxs("div",{className:"relative",children:[e.jsx("div",{className:"absolute inset-0 bg-primary/10 rounded-full animate-pulse"}),e.jsx(d,{className:"relative h-16 w-16 text-primary"})]})}),e.jsx("h1",{className:"text-5xl font-bold text-foreground mb-2 font-poppins",children:"404"}),e.jsx("h2",{className:"text-xl font-semibold text-muted-foreground mb-4",children:"Pagina non trovata"}),e.jsx("p",{className:"text-muted-foreground mb-8 leading-relaxed",children:"La pagina che cerchi non esiste o e stata spostata."}),e.jsx("div",{className:"flex flex-col sm:flex-row gap-3 justify-center",children:e.jsxs(o,{onClick:()=>s("/"),className:"gap-2 px-6 py-2.5",children:[e.jsx(m,{className:"w-4 h-4"}),"Torna alla Home"]})})]})})})}export{h as default};

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /my-ads
+Disallow: /messages
+Disallow: /api/
+Disallow: /404
+Disallow: /*?path=
+Disallow: /*?payment=
+
+Sitemap: https://incontridibakeka.com/sitemap.xml

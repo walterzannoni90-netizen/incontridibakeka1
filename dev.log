@@ -1,0 +1,48 @@
+[1] 
+[1] > incontridibakeka-v2@2.0.0 dev:client
+[1] > vite
+[1] 
+[0] 
+[0] > incontridibakeka-v2@2.0.0 dev:server
+[0] > tsx watch server/index.ts
+[0] 
+[1] 
+[1]   [32m[1mVITE[22m v6.4.3[39m  [2mready in [0m[1m762[22m[2m[0m ms[22m
+[1] 
+[1]   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[1]   [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.1.55:[1m5173[22m/[39m
+[0] C:\Users\walte\AppData\Local\Temp\opencode\incontridibakeka1\server\middleware\supabaseClient.ts:8
+[0]   throw new Error(
+[0]         ^
+[0] 
+[0] Error: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e SUPABASE_ANON_KEY sono obbligatori
+[0]     at <anonymous> (C:\Users\walte\AppData\Local\Temp\opencode\incontridibakeka1\server\middleware\supabaseClient.ts:8:9)
+[0]     at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+[0]     at async node:internal/modules/esm/loader:643:26
+[0]     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+[0] 
+[0] Node.js v24.18.0
+[1] [2m12:55:28[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+[1] [2m12:55:28[22m [36m[1m[vite][22m[39m server restarted.
+[1] npm run dev:client exited with code 1
+[0] 13:00:45 [tsx] unlink in ./server\index.ts Rerunning...
+[0] cnode:internal/modules/esm/resolve:271
+[0]     throw new ERR_MODULE_NOT_FOUND(
+[0]           ^
+[0] 
+[0] Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\walte\AppData\Local\Temp\opencode\incontridibakeka1\server\index.ts' imported from C:\Users\walte\AppData\Local\Temp\opencode\incontridibakeka1\
+[0]     at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+[0]     at moduleResolve (node:internal/modules/esm/resolve:865:10)
+[0]     at defaultResolve (node:internal/modules/esm/resolve:992:11)
+[0]     at #cachedDefaultResolve (node:internal/modules/esm/loader:701:20)
+[0]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:721:38)
+[0]     at nextStep (node:internal/modules/customization_hooks:189:26)
+[0]     at resolveBaseSync (file:///C:/Users/walte/AppData/Local/Temp/opencode/incontridibakeka1/node_modules/.pnpm/tsx@4.23.0/node_modules/tsx/dist/register-D5KIhaFJ.mjs:2:9115)
+[0]     at resolveDirectorySync (file:///C:/Users/walte/AppData/Local/Temp/opencode/incontridibakeka1/node_modules/.pnpm/tsx@4.23.0/node_modules/tsx/dist/register-D5KIhaFJ.mjs:2:10328)
+[0]     at resolveTsPathsSync (file:///C:/Users/walte/AppData/Local/Temp/opencode/incontridibakeka1/node_modules/.pnpm/tsx@4.23.0/node_modules/tsx/dist/register-D5KIhaFJ.mjs:2:11560)
+[0]     at resolve (file:///C:/Users/walte/AppData/Local/Temp/opencode/incontridibakeka1/node_modules/.pnpm/tsx@4.23.0/node_modules/tsx/dist/register-D5KIhaFJ.mjs:2:13343) {
+[0]   code: 'ERR_MODULE_NOT_FOUND',
+[0]   url: 'file:///C:/Users/walte/AppData/Local/Temp/opencode/incontridibakeka1/server/index.ts'
+[0] }
+[0] 
+[0] Node.js v24.18.0
