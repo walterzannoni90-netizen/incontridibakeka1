@@ -7,8 +7,8 @@ type Variant = "discover" | "safe" | "publish" | "boost";
 const content = {
   discover: {
     eyebrow: "Incontri nella tua città",
-    title: "Persone reali, nuove connessioni",
-    description: "Sfoglia le categorie e trova gli annunci più vicini a te.",
+    title: "Annunci nella tua zona, senza giri di parole",
+    description: "Sfoglia le categorie con annunci attivi e guarda i conteggi reali prima di cliccare.",
     action: "Esplora gli annunci",
     href: "/#ads-section",
     Icon: MapPin,
@@ -17,7 +17,7 @@ const content = {
   safe: {
     eyebrow: "La tua privacy conta",
     title: "Conosci e conversa con più sicurezza",
-    description: "Profili, messaggi riservati e strumenti per segnalare contenuti sospetti.",
+    description: "Messaggi dentro la piattaforma e un pulsante di segnalazione in ogni scheda annuncio.",
     action: "Scopri come funziona",
     href: "/blog",
     Icon: ShieldCheck,
@@ -55,7 +55,7 @@ export default function SitePromoBanner({ variant = "discover", compact = false 
       return;
     }
     if (item.href === "/#publish") {
-      navigate("/?publish=1");
+      navigate("/?action=publish");
       return;
     }
     navigate(item.href);
@@ -85,12 +85,12 @@ export default function SitePromoBanner({ variant = "discover", compact = false 
               {item.title}
             </h2>
             <p className="mt-2 max-w-xl text-sm text-white/80 md:mt-3 md:text-base">{item.description}</p>
-            <Button onClick={handleClick} className="mt-5 gap-2 bg-white text-violet-900 hover:bg-white/90">
+            <Button onClick={handleClick} aria-label={`${item.action}: ${item.title}`} className="mt-5 gap-2 bg-white text-violet-900 hover:bg-white/90">
               {item.action} <ArrowRight className="h-4 w-4" />
             </Button>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-medium text-white/70">
-              <span className="flex items-center gap-1"><BadgeCheck className="h-3.5 w-3.5" /> Profili verificabili</span>
-              <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> Messaggi riservati</span>
+              <span className="flex items-center gap-1"><BadgeCheck className="h-3.5 w-3.5" /> Conteggi reali degli annunci</span>
+              <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> Messaggi in piattaforma</span>
             </div>
           </div>
         </div>
