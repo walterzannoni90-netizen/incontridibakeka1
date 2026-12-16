@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { purchaseBoost } from "@/lib/boost";
 import { useTheme } from "@/contexts/ThemeContext";
 import { ITALIAN_CITIES, COUNTRIES, slugify } from "@shared/data";
-import { Heart, MapPin, Star, Search, LogOut, LogIn, Menu, X, Plus, ChevronDown, MessageCircle, Moon, Sun, Bookmark, Shield, Eye, Sparkles, ImagePlus, Lock, Loader2, Clock, Calendar, Crown, Package, TrendingUp, CheckCircle2, Coins } from "lucide-react";
+import { Heart, MapPin, Star, Search, LogOut, LogIn, Menu, X, Plus, ChevronDown, MessageCircle, Moon, Sun, Bookmark, Shield, Eye, Sparkles, ImagePlus, Lock, Loader2, Clock, Calendar, Crown, Package, TrendingUp, CheckCircle2, Coins, Instagram } from "lucide-react";
 import SitePromoBanner from "@/components/SitePromoBanner";
 import SafetyGuidePromo from "@/components/SafetyGuidePromo";
 import { trackEvent } from "@/lib/analytics";
@@ -108,6 +108,7 @@ export default function Home({
   const [ads, setAds] = useState<Ad[]>([]);
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [cityCounts, setCityCounts] = useState<Record<string, number>>({});
+  const [countsLoaded, setCountsLoaded] = useState(false);
   const [selectedAd, setSelectedAd] = useState<Ad | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -183,13 +184,13 @@ export default function Home({
 
   // I conteggi mostrati nelle categorie arrivano dagli annunci attivi reali.
   useEffect(() => {
-    if (!SUPABASE_CONFIGURED || !supabase) return;
+    if (!SUPABASE_CONFIGURED || !supabase) { setCountsLoaded(true); return; }
     (async () => {
       const { data } = await supabase
         .from("ads")
         .select("category, city")
         .eq("is_active", true);
-      if (!data) return;
+      if (!data) { setCountsLoaded(true); return; }
       const counts = data.reduce<Record<string, number>>((result, row) => {
         if (row.category) result[row.category] = (result[row.category] ?? 0) + 1;
         return result;
@@ -200,6 +201,7 @@ export default function Home({
       }, {});
       setCategoryCounts(counts);
       setCityCounts(cities);
+      setCountsLoaded(true);
     })();
   }, []);
 
@@ -635,26 +637,34 @@ export default function Home({
     const matchesCity = !selectedCity || ad.city?.toLowerCase() === selectedCity.toLowerCase();
     return matchesSearch && matchesCategory && matchesCity;
   });
-  const activeFooterCities = ITALIAN_CITIES.filter((city) => (cityCounts[city] ?? 0) > 0);
+  const activeFooterCities = ITALIAN_CITIES.filter((city) => (cityCounts[city] ?? 0) > 0)
+    .sort((a, b) => (cityCounts[b] ?? 0) - (cityCounts[a] ?? 0));
+  // Con conteggi reali disponibili mostriamo solo le città con annunci;
+  // prima del caricamento (o senza dati) una selezione breve, senza claim.
   const footerCities = activeFooterCities.length > 0 ? activeFooterCities : ITALIAN_CITIES.slice(0, 12);
+  const sortedCities = [...ITALIAN_CITIES].sort((a, b) => (cityCounts[b] ?? 0) - (cityCounts[a] ?? 0));
+  const sortedCategories = [...CATEGORIES].sort((a, b) => (categoryCounts[b.id] ?? 0) - (categoryCounts[a.id] ?? 0));
+  const totalActiveAds = Object.values(cityCounts).reduce((sum, n) => sum + n, 0);
+  const hasActiveFilters = Boolean(searchTerm || categoryFilter || selectedCity);
+  const resetFilters = () => { setSearchTerm(""); setCategoryFilter(null); setSelectedCity(null); };
   const currentCategory = CATEGORIES.find((category) => category.id === categoryFilter);
   const marketingHeading = selectedCity
     ? `Annunci personali a ${selectedCity}`
     : currentCategory
       ? currentCategory.name
-      : "Connessioni Autentiche";
+      : "Incontri tra adulti, semplici e discreti";
   const marketingSubheading = selectedCity
-    ? `Consulta i profili attivi pubblicati dagli utenti a ${selectedCity}`
+    ? `Annunci attivi pubblicati dagli utenti a ${selectedCity}. Se la bacheca è ancora vuota, puoi essere tra i primi a pubblicare gratis.`
     : currentCategory
       ? currentCategory.description
-      : "Annunci personali e nuove connessioni nelle città italiane";
+      : "Siamo una piattaforma giovane: annunci pubblicati direttamente dagli utenti, conteggi reali e nessuna promessa esagerata. Sfoglia quelli attivi o pubblica gratis il tuo.";
 
   const INFO_CONTENT: Record<string, { title: string; body: string }> = {
     "chi-siamo": { title: "Chi Siamo", body: "Incontri di Bakeka è una piattaforma italiana per annunci personali tra adulti. Offriamo strumenti per pubblicare, cercare, contattare e segnalare contenuti, con attenzione a privacy e sicurezza." },
-    "contatti": { title: "Contatti", body: "Per qualsiasi domanda o supporto, scrivici a: supporto@incontridibakeka.it\n\nRispondiamo entro 24 ore. Per segnalazioni di abuso o contenuti inappropriate, utilizza il pulsante 'Segnala' presente in ogni annuncio." },
-    "blog": { title: "Blog", body: "Il nostro blog arrivera presto! Pubblicheremo guide su sicurezza negli incontri, consigli per creare annunci efficaci, e storie di successo dei nostri utenti. Resta sintonizzato." },
+    "contatti": { title: "Contatti", body: "Per qualsiasi domanda o supporto, scrivici a: supporto@incontridibakeka.it\n\nPer segnalazioni di abuso o contenuti inappropriati, utilizza il pulsante 'Segnala' presente in ogni annuncio." },
+    "blog": { title: "Blog", body: "Nel blog trovi guide su sicurezza negli incontri, privacy e consigli pratici per scrivere annunci chiari e rispettosi. Lo trovi nella sezione Blog del sito." },
     "termini": { title: "Termini e Condizioni", body: "1. Il sito e destinato esclusivamente a maggiori di 18 anni.\n2. Tutti gli annunci devono rispettare le leggi italiane.\n3. E vietato pubblicare contenuti illegali, offensivi o non consensuali.\n4. La piattaforma non si rende responsabile degli incontri tra utenti.\n5. Ogni utente e responsabile dei propri annunci e comportamenti.\n6. I crediti acquistati non sono rimborsabili.\n7. La pubblicazione di annunci falsi comporta ban permanente." },
-    "privacy": { title: "Privacy Policy", body: "1. I tuoi dati personali sono protetti secondo il GDPR (Regolamento UE 2016/679).\n2. Non condividiamo i tuoi dati con terzi senza consenso.\n3. Le informazioni di contatto sono visibili solo agli utenti autenticati.\n4. Puoi richiedere la cancellazione del tuo account in qualsiasi momento.\n5. Utilizziamo cookie tecnici per il funzionamento del sito.\n6. I messaggi tra utenti sono privati e crittografati." },
+    "privacy": { title: "Privacy Policy", body: "1. I tuoi dati personali sono protetti secondo il GDPR (Regolamento UE 2016/679).\n2. Non condividiamo i tuoi dati con terzi senza consenso.\n3. Le informazioni di contatto sono visibili solo agli utenti autenticati.\n4. Puoi richiedere la cancellazione del tuo account in qualsiasi momento.\n5. Utilizziamo cookie tecnici per il funzionamento del sito.\n6. I messaggi tra utenti avvengono all'interno della piattaforma." },
     "cookie": { title: "Cookie Policy", body: "1. Utilizziamo cookie tecnici necessari per il funzionamento del sito (sessione, autenticazione).\n2. Utilizziamo cookie analitici anonimi per migliorare il servizio.\n3. Non vendiamo i dati dei cookie a terzi.\n4. Puoi gestire le tue preferenze cookie dalle impostazioni del browser.\n5. Continuando a navigare accetti l'uso dei cookie." },
   };
 
@@ -695,15 +705,6 @@ export default function Home({
         </div>
       )}
 
-      {/* FLOATING PUBLISH BUTTON (mobile) */}
-      <button
-        className="md:hidden fixed bottom-4 right-4 z-40 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-xl flex items-center justify-center active:scale-95 transition-transform"
-        onClick={openPublish}
-        aria-label="Pubblica annuncio"
-      >
-        <Plus className="w-6 h-6" />
-      </button>
-
       {/* NAVBAR */}
       <nav className="sticky top-0 z-50 bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 shadow-sm">
         <div className="container flex items-center justify-between h-16">
@@ -720,7 +721,7 @@ export default function Home({
                 onClick={() => { setCityDropdownOpen(!cityDropdownOpen); setCountryDropdownOpen(false); }}
               >
                 <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                {selectedCity || "Tutte le citta"}
+                {selectedCity || "Tutte le città"}
                 <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
               </button>
               {cityDropdownOpen && (
@@ -729,17 +730,21 @@ export default function Home({
                     className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                     onClick={() => { setCityDropdownOpen(false); navigate("/"); }}
                   >
-                    Tutte le citta
+                    Tutte le città
                   </button>
-                  {ITALIAN_CITIES.map((city) => (
+                  {sortedCities.map((city) => {
+                    const count = cityCounts[city] ?? 0;
+                    const empty = countsLoaded && count === 0;
+                    return (
                     <button
                       key={city}
-                      className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+                      className={`w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${empty ? "opacity-55" : ""}`}
                       onClick={() => { setCityDropdownOpen(false); navigate(`/incontri/${slugify(city)}/`); }}
                     >
-                      {city}
+                      {city}{count > 0 ? <span className="text-xs text-muted-foreground"> · {count} {count === 1 ? "annuncio" : "annunci"}</span> : empty ? <span className="text-xs text-muted-foreground"> · nessun annuncio</span> : null}
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -781,12 +786,20 @@ export default function Home({
 
             <Input
               placeholder="Cerca annunci..."
+              aria-label="Cerca annunci per parola chiave"
               className="w-48 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-900"
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && runSearch()}
             />
+            <Button
+              size="sm"
+              className="hidden lg:inline-flex gap-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:opacity-90"
+              onClick={currentUser ? openPublish : () => setAuthModal("register")}
+            >
+              <Plus className="w-4 h-4" /> Pubblica annuncio
+            </Button>
             {currentUser ? (
               <div className="flex items-center gap-3">
                 <Button
@@ -875,7 +888,8 @@ export default function Home({
             <button
               className="flex items-center justify-center w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Menu"
+              aria-label={mobileMenuOpen ? "Chiudi menu" : "Apri menu"}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
                 <X className="w-6 h-6" />
@@ -892,14 +906,14 @@ export default function Home({
             <div className="container py-4 space-y-3">
                 {/* City selector mobile */}
                 <div>
-                  <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Citta</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Città</label>
                   <button
                     className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm"
                     onClick={() => setCityDropdownOpen(!cityDropdownOpen)}
                   >
                     <span className="flex items-center gap-1.5">
                       <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                      {selectedCity || "Tutte le citta"}
+                      {selectedCity || "Tutte le città"}
                     </span>
                     <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                   </button>
@@ -909,17 +923,21 @@ export default function Home({
                         className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                         onClick={() => { setCityDropdownOpen(false); setMobileMenuOpen(false); navigate("/"); }}
                       >
-                        Tutte le citta
+                        Tutte le città
                       </button>
-                      {ITALIAN_CITIES.map((city) => (
+                      {sortedCities.map((city) => {
+                        const count = cityCounts[city] ?? 0;
+                        const empty = countsLoaded && count === 0;
+                        return (
                         <button
                           key={city}
-                          className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+                          className={`w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${empty ? "opacity-55" : ""}`}
                           onClick={() => { setCityDropdownOpen(false); setMobileMenuOpen(false); navigate(`/incontri/${slugify(city)}/`); }}
                         >
-                          {city}
+                          {city}{count > 0 ? <span className="text-xs text-muted-foreground"> · {count} {count === 1 ? "annuncio" : "annunci"}</span> : empty ? <span className="text-xs text-muted-foreground"> · nessun annuncio</span> : null}
                         </button>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -954,6 +972,7 @@ export default function Home({
                 {/* Search */}
               <Input
                 placeholder="Cerca annunci..."
+                aria-label="Cerca annunci per parola chiave"
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -1070,8 +1089,14 @@ export default function Home({
       {/* HERO SECTION — DASHBOARD per loggati, MARKETING per visitatori */}
         <section className="relative min-h-[320px] md:min-h-[400px] overflow-hidden flex items-center">
           <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-primary to-purple-600" />
-          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "url(https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=1600&h=600&fit=crop)", backgroundSize: "cover", backgroundPosition: "center" }} />
-          <div className="absolute inset-0 bg-gradient-to-t from-purple-950/50 via-transparent to-transparent" />
+          <img
+            src="/images/guida-sicurezza-incontro.jpg"
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-25"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-purple-950/70 via-purple-950/20 to-transparent" />
           <div className="relative container z-10 text-white py-8 md:py-0">
             {currentUser ? (
               /* DASHBOARD UTENTE LOGGATO */
@@ -1129,11 +1154,11 @@ export default function Home({
                   {marketingSubheading}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full sm:w-auto px-4 sm:px-0">
-                  <Button size="lg" variant="secondary" className="gap-2 w-full sm:w-auto shadow-lg" onClick={runSearch}>
-                    <Search className="w-5 h-5" /> Scopri Annunci
+                  <Button size="lg" variant="secondary" className="gap-2 w-full sm:w-auto shadow-lg" onClick={runSearch} aria-label="Vai all'elenco degli annunci con filtri">
+                    <Search className="w-5 h-5" /> Scopri gli annunci
                   </Button>
-                  <Button size="lg" variant="outline" className="gap-2 w-full sm:w-auto bg-white/90 hover:bg-white border-white text-primary shadow-lg" onClick={() => setAuthModal("register")}>
-                    <Sparkles className="w-5 h-5" /> Iscriviti
+                  <Button size="lg" variant="outline" className="gap-2 w-full sm:w-auto bg-white/90 hover:bg-white border-white text-primary shadow-lg" onClick={() => setAuthModal("register")} aria-label="Registrati e pubblica gratis il tuo annuncio">
+                    <Sparkles className="w-5 h-5" /> Pubblica gratis
                   </Button>
                 </div>
               </div>
@@ -1144,20 +1169,23 @@ export default function Home({
         <SitePromoBanner variant="discover" />
 
         {/* CATEGORIES */}
-        <section className="py-8 md:py-16 bg-muted/30">
+        <section className="py-8 md:py-16 bg-muted/30 text-foreground">
           <div className="container">
-            <h2 className="text-2xl md:text-3xl font-bold mb-2 md:mb-3 text-center font-poppins">
+            <h2 className="text-2xl md:text-3xl font-bold mb-2 md:mb-3 text-center font-poppins text-foreground">
             Sfoglia per Categoria
           </h2>
-          <p className="text-center text-muted-foreground mb-6 md:mb-12">Trova esattamente quello che cerchi</p>
+          <p className="text-center text-muted-foreground mb-6 md:mb-12">Le categorie con annunci attivi sono in primo piano; quelle ancora vuote sono in attesa del primo annuncio.</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
-            {CATEGORIES.map((cat) => {
+            {sortedCategories.map((cat) => {
+              const count = categoryCounts[cat.id] ?? 0;
+              const empty = countsLoaded && count === 0;
               const selected = categoryFilter === cat.id;
               const destination = selected ? "/" : `/categoria/${cat.id}/`;
               return (
               <a
                 key={cat.id}
                 href={destination}
+                aria-label={empty ? `${cat.name}: ancora nessun annuncio, pubblica il primo` : `${cat.name}: ${count} annunci attivi`}
                 aria-current={selected ? "page" : undefined}
                 onClick={(event) => {
                   event.preventDefault();
@@ -1165,19 +1193,24 @@ export default function Home({
                   window.setTimeout(() => document.getElementById("ads-section")?.scrollIntoView({ behavior: "smooth" }), 0);
                 }}
               >
-              <Card className="overflow-hidden cursor-pointer border border-border/60 bg-card shadow-sm transition-all duration-300 group hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-xl">
-                <div className="relative aspect-[4/5] overflow-hidden bg-muted sm:aspect-[4/3] lg:aspect-[4/5]">
+              <Card className={`overflow-hidden cursor-pointer border border-border/60 bg-card shadow-sm transition-all duration-300 group hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-xl ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
+                <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500 sm:aspect-[4/3] lg:aspect-[4/5]">
+                  <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <Heart className="h-12 w-12 text-white/40" />
+                  </div>
                   <img
                     src={cat.image}
-                    alt={cat.name}
-                    className="h-full w-full object-cover saturate-[.92] transition duration-700 group-hover:scale-105 group-hover:saturate-110"
+                    alt=""
+                    aria-hidden="true"
+                    onError={(event) => { event.currentTarget.style.display = "none"; }}
+                    className="absolute inset-0 h-full w-full object-cover saturate-[.92] transition duration-700 group-hover:scale-105 group-hover:saturate-110"
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent transition-all group-hover:from-black/75" />
                   <div className="absolute inset-x-0 bottom-0 p-3 text-left">
                     <p className="text-xs font-bold text-white drop-shadow md:text-sm">{cat.name}</p>
                     <p className="mt-0.5 text-[10px] font-medium text-white/75">
-                      {categoryCounts[cat.id] ?? 0} annunci attivi
+                      {!countsLoaded ? "…" : empty ? "Ancora nessun annuncio · pubblica il primo" : `${count} ${count === 1 ? "annuncio attivo" : "annunci attivi"}`}
                     </p>
                   </div>
                   {selected && (
@@ -1194,20 +1227,22 @@ export default function Home({
         </section>
 
         {/* ADS SECTION */}
-        <section className="py-8 md:py-16" id="ads-section">
+        <section className="scroll-mt-20 py-8 md:py-16 bg-background text-foreground" id="ads-section">
           <div className="container">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
               <div>
-                <h2 className="text-2xl md:text-3xl font-bold font-poppins">
-                  Annunci in Evidenza
+                <h2 className="text-2xl md:text-3xl font-bold font-poppins text-foreground">
+                  {hasActiveFilters ? "Risultati della ricerca" : "Annunci attivi"}
                 </h2>
-                {(searchTerm || categoryFilter || selectedCity) && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {filteredAds.length} risultati
-                    {categoryFilter ? ` in ${CATEGORIES.find((c) => c.id === categoryFilter)?.name}` : ""}
-                    {selectedCity ? ` a ${selectedCity}` : ""}
-                  </p>
-                )}
+                <p className="text-sm text-muted-foreground mt-1" aria-live="polite">
+                  {loading
+                    ? "Caricamento annunci…"
+                    : hasActiveFilters
+                      ? `${filteredAds.length} ${filteredAds.length === 1 ? "risultato" : "risultati"}${categoryFilter ? ` in ${CATEGORIES.find((c) => c.id === categoryFilter)?.name}` : ""}${selectedCity ? ` a ${selectedCity}` : ""}${searchTerm.trim() ? ` per “${searchTerm.trim()}”` : ""}`
+                      : countsLoaded
+                        ? `${totalActiveAds} ${totalActiveAds === 1 ? "annuncio attivo" : "annunci attivi"} in totale · numeri reali, aggiornati dalla bacheca`
+                        : "Annunci pubblicati dagli utenti"}
+                </p>
               </div>
               <div className="flex items-center gap-2">
                 {savedAds.length > 0 && (
@@ -1216,21 +1251,69 @@ export default function Home({
                     {savedAds.length} salvati
                   </Button>
                 )}
-                {(searchTerm || categoryFilter || selectedCity) && (
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setSearchTerm("");
-                      setCategoryFilter(null);
-                      setSelectedCity(null);
-                      navigate("/");
-                    }}
-                  >
+                {hasActiveFilters && (
+                  <Button variant="outline" onClick={() => { resetFilters(); navigate("/"); }}>
                     Cancella filtri
                   </Button>
                 )}
               </div>
             </div>
+
+            <form
+              className="mb-6 grid gap-3 rounded-2xl border border-border bg-muted/30 p-3 sm:grid-cols-[1.4fr_1fr_1fr] md:p-4"
+              role="search"
+              aria-label="Filtra gli annunci"
+              onSubmit={(event) => event.preventDefault()}
+            >
+              <div>
+                <label htmlFor="ads-filter-search" className="mb-1 block text-xs font-semibold text-muted-foreground">Parola chiave</label>
+                <Input
+                  id="ads-filter-search"
+                  type="search"
+                  placeholder="Cerca nel titolo o nella descrizione…"
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  className="bg-background"
+                />
+              </div>
+              <div>
+                <label htmlFor="ads-filter-city" className="mb-1 block text-xs font-semibold text-muted-foreground">Città</label>
+                <select
+                  id="ads-filter-city"
+                  value={selectedCity ?? ""}
+                  onChange={(event) => setSelectedCity(event.target.value || null)}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="">Tutte le città</option>
+                  {selectedCity && (cityCounts[selectedCity] ?? 0) === 0 && (
+                    <option value={selectedCity}>{selectedCity} (nessun annuncio)</option>
+                  )}
+                  {activeFooterCities.map((city) => (
+                    <option key={city} value={city}>{city} ({cityCounts[city]})</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="ads-filter-category" className="mb-1 block text-xs font-semibold text-muted-foreground">Categoria</label>
+                <select
+                  id="ads-filter-category"
+                  value={categoryFilter ?? ""}
+                  onChange={(event) => setCategoryFilter(event.target.value || null)}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="">Tutte le categorie</option>
+                  {sortedCategories.map((cat) => {
+                    const count = categoryCounts[cat.id] ?? 0;
+                    const empty = countsLoaded && count === 0;
+                    return (
+                      <option key={cat.id} value={cat.id} disabled={empty && categoryFilter !== cat.id}>
+                        {cat.name}{countsLoaded ? (empty ? " (ancora vuota)" : ` (${count})`) : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            </form>
 
             {loading ? (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
@@ -1248,12 +1331,28 @@ export default function Home({
                 ))}
               </div>
             ) : filteredAds.length === 0 ? (
-              <div className="text-center py-16">
-                <div className="text-5xl mb-4">🔍</div>
-                <p className="text-lg text-muted-foreground mb-4">Nessun annuncio trovato</p>
-                <Button variant="outline" onClick={() => { setSearchTerm(""); setCategoryFilter(null); setSelectedCity(null); }}>
-                  Mostra tutti gli annunci
-                </Button>
+              <div className="mx-auto max-w-xl rounded-3xl border border-dashed border-border bg-muted/20 px-5 py-12 text-center md:py-16">
+                <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
+                  <Search className="h-6 w-6" />
+                </div>
+                <h3 className="font-poppins text-xl font-bold text-foreground">
+                  {hasActiveFilters ? "Nessun annuncio con questi filtri" : "La bacheca è ancora vuota"}
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                  {hasActiveFilters
+                    ? "Prova ad allargare la ricerca, oppure pubblica tu il primo annuncio per questa città o categoria: è gratis e richiede pochi minuti."
+                    : "Siamo agli inizi e gli annunci arrivano direttamente dagli utenti. Pubblica gratis il tuo e fatti trovare nella tua città."}
+                </p>
+                <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                  <Button className="gap-2" onClick={currentUser ? openPublish : () => setAuthModal("register")}>
+                    <Plus className="h-4 w-4" /> Pubblica gratis
+                  </Button>
+                  {hasActiveFilters && (
+                    <Button variant="outline" onClick={() => { resetFilters(); navigate("/"); }}>
+                      Mostra tutti gli annunci
+                    </Button>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
@@ -1272,7 +1371,7 @@ export default function Home({
                       {ad.image ? (
                         <img
                           src={ad.image}
-                          alt={ad.title}
+                          alt={`Foto dell'annuncio “${ad.title}”${ad.city ? ` a ${ad.city}` : ""}`}
                           className={`w-full h-full object-cover transition-all duration-700 ${
                             !boosted ? "blur-xl scale-110 group-hover:scale-125" : "group-hover:scale-110"
                           }`}
@@ -1319,7 +1418,8 @@ export default function Home({
                           e.stopPropagation();
                           toggleSaveAd(ad.id);
                         }}
-                        aria-label="Salva annuncio"
+                        aria-label={isSaved ? `Rimuovi “${ad.title}” dagli annunci salvati` : `Salva l'annuncio “${ad.title}”`}
+                        aria-pressed={isSaved}
                       >
                         <Heart className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} />
                       </button>
@@ -1385,39 +1485,38 @@ export default function Home({
           </div>
         </section>
 
-        <SitePromoBanner variant="boost" compact />
 
         {/* TRUST BADGES SECTION */}
-        <section className="py-8 md:py-12 bg-muted/30 border-t border-border">
+        <section className="py-8 md:py-12 bg-muted/30 border-t border-border text-foreground">
           <div className="container">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
               <div className="text-center">
                 <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                   <Shield className="w-6 h-6 text-green-600" />
                 </div>
-                <h3 className="font-bold text-sm mb-1">Segnalazioni controllate</h3>
-                <p className="text-xs text-muted-foreground">Gli utenti possono segnalare contenuti non conformi</p>
+                <h3 className="font-bold text-sm mb-1 text-foreground">Segnalazioni semplici</h3>
+                <p className="text-xs text-muted-foreground">Ogni scheda annuncio ha un pulsante per segnalare contenuti non conformi</p>
               </div>
               <div className="text-center">
                 <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-primary/10 flex items-center justify-center">
                   <Eye className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="font-bold text-sm mb-1">Privacy Protetta</h3>
-                <p className="text-xs text-muted-foreground">I tuoi dati sono al sicuro e mai condivisi</p>
+                <h3 className="font-bold text-sm mb-1 text-foreground">Privacy sotto il tuo controllo</h3>
+                <p className="text-xs text-muted-foreground">I contatti sono visibili solo agli utenti registrati: decidi tu cosa mostrare</p>
               </div>
               <div className="text-center">
                 <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-accent/10 flex items-center justify-center">
                   <Star className="w-6 h-6 text-accent" />
                 </div>
-                <h3 className="font-bold text-sm mb-1">Recensioni Reali</h3>
-                <p className="text-xs text-muted-foreground">Sistema di recensioni verificato e trasparente</p>
+                <h3 className="font-bold text-sm mb-1 text-foreground">Numeri trasparenti</h3>
+                <p className="text-xs text-muted-foreground">Mostriamo solo i conteggi reali degli annunci attivi, senza numeri gonfiati</p>
               </div>
               <div className="text-center">
                 <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 flex items-center justify-center">
                   <MessageCircle className="w-6 h-6 text-secondary" />
                 </div>
-                <h3 className="font-bold text-sm mb-1">Messaggi Privati</h3>
-                <p className="text-xs text-muted-foreground">Comunica in modo sicuro e discreto</p>
+                <h3 className="font-bold text-sm mb-1 text-foreground">Messaggi in piattaforma</h3>
+                <p className="text-xs text-muted-foreground">Contatta gli altri utenti senza esporre subito i tuoi recapiti personali</p>
               </div>
             </div>
           </div>
@@ -1476,7 +1575,8 @@ export default function Home({
                 {selectedAd.image && (
                   <img
                     src={selectedAd.image}
-                    alt={selectedAd.title}
+                    alt={`Foto dell'annuncio “${selectedAd.title}”`}
+                    loading="lazy"
                     className="w-full h-64 object-cover rounded-lg mb-4"
                   />
                 )}
@@ -1993,10 +2093,9 @@ export default function Home({
         )}
 
         <SafetyGuidePromo />
-        <SitePromoBanner variant="safe" compact />
 
         {/* FOOTER */}
-        <footer className="bg-muted/50 dark:bg-card/50 border-t border-border py-8 md:py-12 mt-0">
+        <footer className="bg-muted/50 dark:bg-card/50 border-t border-border py-8 md:py-12 mt-0 text-foreground">
             <div className="container">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                 <div>
@@ -2008,16 +2107,16 @@ export default function Home({
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-bold mb-4">Link Utili</h4>
+                  <h4 className="font-bold mb-4 text-foreground">Link Utili</h4>
                   <ul className="space-y-2 text-sm text-muted-foreground">
                     <li><button onClick={() => openInfoModal("chi-siamo")} className="hover:text-primary transition-colors text-left">Chi Siamo</button></li>
                     <li><button onClick={() => openInfoModal("contatti")} className="hover:text-primary transition-colors text-left">Contatti</button></li>
-                     <li><button onClick={() => navigate("/blog")} className="hover:text-primary transition-colors text-left">Blog</button></li>
+                     <li><a href="/blog" className="hover:text-primary transition-colors">Blog</a></li>
                      <li><a href="/bacheca-incontri/" className="hover:text-primary transition-colors">Bacheca incontri</a></li>
                   </ul>
                 </div>
                 <div>
-                  <h4 className="font-bold mb-4">Legale</h4>
+                  <h4 className="font-bold mb-4 text-foreground">Legale</h4>
                   <ul className="space-y-2 text-sm text-muted-foreground">
                     <li><button onClick={() => openInfoModal("termini")} className="hover:text-primary transition-colors text-left">Termini e Condizioni</button></li>
                     <li><button onClick={() => openInfoModal("privacy")} className="hover:text-primary transition-colors text-left">Privacy Policy</button></li>
@@ -2025,19 +2124,48 @@ export default function Home({
                   </ul>
                 </div>
                 <div>
-                  <h4 className="font-bold mb-4">Seguici</h4>
-                  <div className="flex gap-3 mb-2">
-                    <span className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-sm font-bold opacity-50 cursor-not-allowed" title="Coming Soon">F</span>
-                    <span className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-sm font-bold opacity-50 cursor-not-allowed" title="Coming Soon">I</span>
-                    <span className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-sm font-bold opacity-50 cursor-not-allowed" title="Coming Soon">T</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Coming Soon</p>
+                  <h4 className="font-bold mb-4 text-foreground">Seguici</h4>
+                  <a
+                    href="https://www.instagram.com/incontridibakeka/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Incontri di Bakeka su Instagram (@incontridibakeka)"
+                    className="inline-flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                  >
+                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white">
+                      <Instagram className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    @incontridibakeka
+                  </a>
+                  <p className="mt-2 text-xs text-muted-foreground">Novità e consigli sul nostro profilo Instagram.</p>
                 </div>
               </div>
 
+              {/* Categories grid (crawlable) */}
+              <nav className="border-t border-border pt-6 mb-6" aria-label="Categorie di annunci">
+                <h4 className="font-bold mb-3 text-sm text-foreground">Annunci per categoria</h4>
+                <div className="flex flex-wrap gap-2">
+                  {sortedCategories.map((cat) => {
+                    const count = categoryCounts[cat.id] ?? 0;
+                    const empty = countsLoaded && count === 0;
+                    return (
+                      <a
+                        key={cat.id}
+                        href={`/categoria/${cat.id}/`}
+                        className={`text-xs px-2 py-1 rounded transition-colors ${empty ? "text-muted-foreground/60 hover:text-primary hover:bg-muted" : "text-muted-foreground hover:text-primary hover:bg-muted"}`}
+                      >
+                        {cat.name}{count > 0 ? ` (${count})` : ""}
+                      </a>
+                    );
+                  })}
+                </div>
+              </nav>
+
               {/* Cities grid */}
-              <div className="border-t border-border pt-6 mb-6">
-                <h4 className="font-bold mb-3 text-sm">Incontri in tutte le città italiane</h4>
+              <nav className="border-t border-border pt-6 mb-6" aria-label="Incontri per città">
+                <h4 className="font-bold mb-3 text-sm text-foreground">
+                  {activeFooterCities.length > 0 ? "Città con annunci attivi" : "Incontri per città"}
+                </h4>
                 <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto pr-1">
                   {footerCities.map((city) => (
                     <a
@@ -2049,11 +2177,11 @@ export default function Home({
                           : "text-muted-foreground hover:text-primary hover:bg-muted"
                       }`}
                     >
-                      {city}
+                      {city}{(cityCounts[city] ?? 0) > 0 ? ` (${cityCounts[city]})` : ""}
                     </a>
                   ))}
                 </div>
-              </div>
+              </nav>
 
               {/* CTA finale */}
               <div className="border-t border-border pt-6 mb-6 text-center">
@@ -2075,13 +2203,18 @@ export default function Home({
             </div>
           </footer>
 
-          <div className="fixed inset-x-3 bottom-3 z-40 md:hidden">
+          <div className="h-20 md:hidden" aria-hidden="true" />
+          <div
+            className="fixed inset-x-3 bottom-3 z-40 md:hidden"
+            style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+          >
             <Button
               className="h-12 w-full gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-base font-bold shadow-2xl shadow-violet-950/30"
               onClick={currentUser ? openPublish : () => setAuthModal("register")}
+              aria-label={currentUser ? "Pubblica gratis il tuo annuncio" : "Registrati e pubblica gratis il tuo annuncio"}
             >
-              {currentUser ? <Plus className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
-              {currentUser ? "Pubblica annuncio" : "Iscriviti e pubblica"}
+              <Plus className="h-5 w-5" />
+              Pubblica gratis
             </Button>
           </div>
       </div>

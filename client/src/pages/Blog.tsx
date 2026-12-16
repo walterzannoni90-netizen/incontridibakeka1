@@ -1,99 +1,220 @@
-import { useRouter } from "@/hooks/useRouter";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BookOpen,
+  Clock3,
+  MapPin,
+  Plus,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { slugify } from "@shared/data";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, ArrowUpRight, BookOpen, Clock3, MapPin, ShieldCheck, Sparkles } from "lucide-react";
-import { blogArticles } from "@/data/blog-data";
-import SitePromoBanner from "@/components/SitePromoBanner";
-import { ITALIAN_CITIES, slugify } from "@shared/data";
-import { useEffect } from "react";
+import { blogArticles, type BlogArticle } from "@/data/blog-data";
+import { useRouter } from "@/hooks/useRouter";
+import { supabase } from "@/lib/supabaseClient";
 import { setPageMetadata } from "@/lib/seo";
 
 const CATEGORIES = [
-  { slug: "piattaforma", title: "Conoscere la piattaforma", gradient: "from-blue-600 to-purple-600" },
-  { slug: "pubblicare", title: "Pubblicare con chiarezza", gradient: "from-purple-600 to-pink-600" },
-  { slug: "sicurezza", title: "Sicurezza e privacy", gradient: "from-emerald-600 to-cyan-600" },
-  { slug: "visibilita", title: "Visibilità e scadenze", gradient: "from-fuchsia-600 to-rose-600" },
+  { slug: "piattaforma", title: "Conoscere la piattaforma" },
+  { slug: "pubblicare", title: "Pubblicare con chiarezza" },
+  { slug: "sicurezza", title: "Sicurezza e privacy" },
+  { slug: "visibilita", title: "Visibilità e scadenze" },
 ];
 
+function readingMinutes(article: BlogArticle): number {
+  return Math.max(1, Math.round(article.content.split(/\s+/).length / 200));
+}
+
+/**
+ * Blog con la stessa identità chiara dell'app (viola/rosa su chiaro).
+ * Title/description identici alla pagina statica generata in build.
+ * Le città linkate sono solo quelle con annunci attivi reali.
+ */
 export default function Blog() {
   const { navigate } = useRouter();
   const featured = blogArticles.slice(0, 3);
+  const [activeCities, setActiveCities] = useState<
+    { slug: string; name: string; count: number }[]
+  >([]);
 
   useEffect(() => {
     setPageMetadata({
       title: "Blog ufficiale | Incontri di Bakeka",
-      description: "Guide originali sul funzionamento del sito, sulla pubblicazione, sulla sicurezza e sulle scadenze delle promozioni.",
+      description:
+        "Guide ufficiali di Incontri di Bakeka su pubblicazione, sicurezza, moderazione, visibilità e scadenze reali.",
       path: "/blog/",
     });
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    if (!supabase) return;
+    supabase
+      .from("ads")
+      .select("city")
+      .eq("is_active", true)
+      .limit(500)
+      .then(({ data, error }) => {
+        if (cancelled || error || !data) return;
+        const counts = new Map<string, { name: string; count: number }>();
+        for (const row of data as { city: string | null }[]) {
+          if (!row.city) continue;
+          const slug = slugify(row.city);
+          const entry = counts.get(slug) ?? { name: row.city, count: 0 };
+          entry.count += 1;
+          counts.set(slug, entry);
+        }
+        setActiveCities(
+          [...counts.entries()]
+            .map(([slug, entry]) => ({ slug, ...entry }))
+            .sort((a, b) => b.count - a.count),
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const articlesByCategory = (slug: string) =>
-    blogArticles.filter(a => a.category === slug);
+    blogArticles.filter((article) => article.category === slug);
+
+  const spaLink =
+    (path: string) => (event: React.MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault();
+      navigate(path);
+    };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-violet-50/70 via-background to-background dark:from-violet-950/20">
-      <section className="relative overflow-hidden bg-gradient-to-br from-violet-950 via-purple-900 to-fuchsia-900 text-white py-16 md:py-24">
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl" />
-        <div className="absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-fuchsia-400/20 blur-3xl" />
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
-        <div className="max-w-5xl mx-auto px-4 relative">
-          <Button variant="ghost" size="sm" className="text-white/70 hover:text-white mb-6 gap-2" onClick={() => navigate("/")}>
-            <ArrowLeft className="w-4 h-4" /> Torna agli annunci
-          </Button>
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[.16em] text-cyan-200"><BookOpen className="h-4 w-4" /> Magazine</div>
-          <h1 className="max-w-3xl text-4xl md:text-6xl font-bold font-poppins mb-4">Il blog ufficiale di Incontri di Bakeka</h1>
-          <p className="text-lg text-white/70 max-w-2xl">
-            Guide originali sul funzionamento del sito, sulla pubblicazione e sulla sicurezza degli utenti.
+    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-background to-pink-50/60 text-foreground">
+      <section className="relative overflow-hidden border-b border-violet-100 bg-gradient-to-br from-violet-50 via-white to-pink-50 py-14 md:py-20">
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-pink-200/40 blur-3xl" />
+        <div className="absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-violet-200/50 blur-3xl" />
+        <div className="relative mx-auto max-w-5xl px-4">
+          <a
+            href="/"
+            onClick={spaLink("/")}
+            className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-violet-700 hover:text-violet-900"
+          >
+            <ArrowLeft className="h-4 w-4" /> Torna agli annunci
+          </a>
+          <div className="mb-4 flex">
+            <span className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-3 py-1.5 text-xs font-bold uppercase tracking-[.16em] text-violet-700">
+              <BookOpen className="h-4 w-4" /> Blog ufficiale
+            </span>
+          </div>
+          <h1 className="max-w-3xl font-poppins text-4xl font-bold leading-tight md:text-6xl">
+            Il blog ufficiale di Incontri di Bakeka
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            Guide originali sul funzionamento del sito, sulla pubblicazione e
+            sulla sicurezza: funzioni, costi e scadenze descritti senza numeri
+            inventati.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3 text-xs text-white/70">
-            <span className="flex items-center gap-2 rounded-full bg-black/20 px-3 py-2"><ShieldCheck className="h-4 w-4 text-emerald-300" /> Sicurezza pratica</span>
-            <span className="flex items-center gap-2 rounded-full bg-black/20 px-3 py-2"><BookOpen className="h-4 w-4 text-pink-300" /> Funzioni spiegate</span>
-            <span className="flex items-center gap-2 rounded-full bg-black/20 px-3 py-2"><Sparkles className="h-4 w-4 text-amber-300" /> Scadenze trasparenti</span>
+          <div className="mt-7 flex flex-wrap gap-3 text-xs font-semibold text-violet-800">
+            <span className="flex items-center gap-2 rounded-full border border-violet-200 bg-white px-3 py-2">
+              <ShieldCheck className="h-4 w-4 text-violet-600" /> Sicurezza pratica
+            </span>
+            <span className="flex items-center gap-2 rounded-full border border-violet-200 bg-white px-3 py-2">
+              <BookOpen className="h-4 w-4 text-pink-600" /> Funzioni spiegate
+            </span>
+            <span className="flex items-center gap-2 rounded-full border border-violet-200 bg-white px-3 py-2">
+              <Sparkles className="h-4 w-4 text-violet-600" /> Scadenze trasparenti
+            </span>
           </div>
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="mx-auto max-w-6xl px-4 py-12">
         <section className="mb-16">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-primary">In evidenza</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-pink-600">
+            In evidenza
+          </p>
           <h2 className="mb-6 font-poppins text-3xl font-bold">Da leggere oggi</h2>
           <div className="grid gap-5 md:grid-cols-3">
-            {featured.map((article, index) => (
-              <a key={article.slug} href={`/blog/${article.slug}/`} onClick={(event) => { event.preventDefault(); navigate(`/blog/${article.slug}`); }}>
-              <Card className={`group h-full cursor-pointer overflow-hidden rounded-3xl border-0 text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${index === 0 ? "bg-gradient-to-br from-violet-700 to-purple-950" : index === 1 ? "bg-gradient-to-br from-cyan-700 to-slate-950" : "bg-gradient-to-br from-fuchsia-700 to-rose-950"}`}>
-                <div className="flex min-h-64 flex-col p-6"><span className="text-xs font-bold uppercase tracking-wider text-white/60">{article.categoryTitle}</span><h3 className="mt-4 font-poppins text-xl font-bold leading-snug">{article.title}</h3><p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/65">{article.excerpt}</p><div className="mt-auto flex items-center justify-between pt-6 text-xs font-semibold"><span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> 5 min</span><ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" /></div></div>
-              </Card>
+            {featured.map((article) => (
+              <a
+                key={article.slug}
+                href={`/blog/${article.slug}/`}
+                onClick={spaLink(`/blog/${article.slug}`)}
+              >
+                <Card className="group h-full overflow-hidden rounded-3xl border-violet-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <div className="h-1.5 bg-gradient-to-r from-violet-600 to-pink-600" />
+                  <div className="flex min-h-60 flex-col p-6">
+                    <span className="text-xs font-bold uppercase tracking-wider text-pink-600">
+                      {article.categoryTitle}
+                    </span>
+                    <h3 className="mt-4 font-poppins text-xl font-bold leading-snug group-hover:text-violet-700">
+                      {article.title}
+                    </h3>
+                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                      {article.excerpt}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between pt-6 text-xs font-semibold text-violet-700">
+                      <span className="flex items-center gap-1">
+                        <Clock3 className="h-3.5 w-3.5" /> {readingMinutes(article)} min
+                      </span>
+                      <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </div>
+                  </div>
+                </Card>
               </a>
             ))}
           </div>
         </section>
 
-        <SitePromoBanner variant="discover" compact />
-        {CATEGORIES.map(cat => {
+        <section className="mb-16 rounded-3xl border border-violet-100 bg-white p-6 shadow-sm md:p-8">
+          <h2 className="font-poppins text-2xl font-bold">
+            La piattaforma è in crescita
+          </h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
+            Incontri di Bakeka sta crescendo e in alcune città o categorie gli
+            annunci attivi possono essere ancora pochi. Non riempiamo le pagine
+            con profili dimostrativi: se la tua città è vuota, puoi pubblicare
+            gratis il primo annuncio e gestirlo dal tuo account.
+          </p>
+          <a
+            href="/?action=publish"
+            onClick={spaLink("/?action=publish")}
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-pink-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" /> Pubblica gratis il tuo annuncio
+          </a>
+        </section>
+
+        {CATEGORIES.map((cat) => {
           const articles = articlesByCategory(cat.slug).slice(0, 6);
           if (articles.length === 0) return null;
           return (
             <section key={cat.slug} className="mb-16">
-              <h2 className="text-2xl font-bold font-poppins mb-6 flex items-center gap-3">
-                <span className={`w-1 h-6 bg-gradient-to-b ${cat.gradient} rounded-full`} />
+              <h2 className="mb-6 flex items-center gap-3 font-poppins text-2xl font-bold">
+                <span className="h-6 w-1 rounded-full bg-gradient-to-b from-violet-600 to-pink-600" />
                 {cat.title}
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {articles.map(article => (
-                  <a key={article.slug} href={`/blog/${article.slug}/`} onClick={(event) => { event.preventDefault(); navigate(`/blog/${article.slug}`); }}>
-                  <Card className="group h-full cursor-pointer overflow-hidden rounded-2xl border-border/60 bg-card/80 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl">
-                    <div className="flex min-h-52 flex-col p-5">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">{article.categoryTitle}</span>
-                        {article.city && (
-                          <span className="text-[10px] text-muted-foreground">— {article.city}</span>
-                        )}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {articles.map((article) => (
+                  <a
+                    key={article.slug}
+                    href={`/blog/${article.slug}/`}
+                    onClick={spaLink(`/blog/${article.slug}`)}
+                  >
+                    <Card className="group h-full overflow-hidden rounded-2xl border-violet-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl">
+                      <div className="flex min-h-52 flex-col p-5">
+                        <span className="mb-2 text-[10px] font-bold uppercase tracking-wider text-pink-600">
+                          {article.categoryTitle}
+                        </span>
+                        <h3 className="mb-2 line-clamp-2 font-poppins text-base font-bold transition-colors group-hover:text-violet-700">
+                          {article.title}
+                        </h3>
+                        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                          {article.excerpt}
+                        </p>
+                        <span className="mt-auto flex items-center gap-1 pt-4 text-xs font-bold text-violet-700">
+                          Leggi la guida <ArrowUpRight className="h-3.5 w-3.5" />
+                        </span>
                       </div>
-                      <h3 className="font-poppins font-bold text-base mb-2 group-hover:text-primary transition-colors line-clamp-2">{article.title}</h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3">{article.excerpt}</p>
-                      <span className="mt-auto flex items-center gap-1 pt-4 text-xs font-bold text-primary">Leggi la guida <ArrowUpRight className="h-3.5 w-3.5" /></span>
-                    </div>
-                  </Card>
+                    </Card>
                   </a>
                 ))}
               </div>
@@ -101,41 +222,53 @@ export default function Blog() {
           );
         })}
 
-        {/* CITY GRID */}
-        <section className="mb-16">
-          <h2 className="text-2xl font-bold font-poppins mb-6 flex items-center gap-3">
-            <span className="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full" />
-            Esplora gli annunci per città
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
-            {ITALIAN_CITIES.slice(0, 40).map(city => (
-              <a key={city} href={`/incontri/${slugify(city)}/`}>
-              <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 cursor-pointer overflow-hidden">
-                <div className="p-3 flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span className="text-xs font-medium truncate">{city}</span>
-                </div>
-              </Card>
-              </a>
-            ))}
-          </div>
-        </section>
+        {activeCities.length > 0 && (
+          <section className="mb-16">
+            <h2 className="mb-6 flex items-center gap-3 font-poppins text-2xl font-bold">
+              <span className="h-6 w-1 rounded-full bg-gradient-to-b from-violet-600 to-pink-600" />
+              Città con annunci attivi
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {activeCities.map((city) => (
+                <a
+                  key={city.slug}
+                  href={`/incontri/${city.slug}/`}
+                  onClick={spaLink(`/incontri/${city.slug}`)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-white px-3 py-1.5 text-sm font-semibold text-violet-800 hover:border-violet-400"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-pink-600" />
+                  {city.name} · {city.count}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
-        {/* FOOTER SEO */}
-        <section className="p-8 rounded-3xl bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 border border-purple-200/50 dark:border-purple-800/30">
-          <h2 className="text-xl font-bold font-poppins mb-4">Perché scegliere Incontri di Bakeka</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-muted-foreground">
+        <section className="rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50 to-pink-50 p-8">
+          <h2 className="mb-4 font-poppins text-xl font-bold">
+            Come raccontiamo la piattaforma
+          </h2>
+          <div className="grid grid-cols-1 gap-6 text-sm text-muted-foreground md:grid-cols-3">
             <div>
-              <h3 className="font-semibold text-foreground mb-2">Controlli e segnalazioni</h3>
-              <p>Gli utenti possono segnalare gli annunci indicando il motivo agli amministratori.</p>
+              <h3 className="mb-2 font-semibold text-foreground">Segnalazioni</h3>
+              <p>
+                Gli utenti possono segnalare gli annunci indicando il motivo:
+                la segnalazione avvia una verifica, non una rimozione automatica.
+              </p>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-2">Privacy consapevole</h3>
-              <p>Le guide spiegano come limitare i dati condivisi nei profili e nelle conversazioni.</p>
+              <h3 className="mb-2 font-semibold text-foreground">Privacy consapevole</h3>
+              <p>
+                Le guide spiegano come limitare i dati condivisi nei profili e
+                nelle conversazioni.
+              </p>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-2">Informazioni verificabili</h3>
-              <p>Funzioni, promozioni e scadenze sono descritte senza risultati o percentuali inventate.</p>
+              <h3 className="mb-2 font-semibold text-foreground">Informazioni verificabili</h3>
+              <p>
+                Funzioni, promozioni e scadenze sono descritte senza risultati,
+                utenti o percentuali inventate.
+              </p>
             </div>
           </div>
         </section>
