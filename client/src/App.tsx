@@ -55,13 +55,13 @@ function Router() {
   return (
     <Suspense
       fallback={(
-        <div className="min-h-screen bg-[#0a0618] px-4 py-10 text-[#f5f0ff]" aria-live="polite" aria-label="Caricamento">
+        <div className="min-h-screen bg-[#050303] px-4 py-10 text-[#fff8f0]" aria-live="polite" aria-label="Caricamento">
           <div className="mx-auto max-w-5xl animate-pulse space-y-6">
-            <div className="h-10 w-48 rounded-lg bg-[#241a42]" />
-            <div className="h-56 rounded-2xl bg-[#241a42]" />
+            <div className="h-10 w-48 rounded-lg bg-[#2b171c]" />
+            <div className="h-56 rounded-2xl bg-[#2b171c]" />
             <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="aspect-[4/5] rounded-2xl bg-[#241a42]" />
+                <div key={i} className="aspect-[4/5] rounded-2xl bg-[#2b171c]" />
               ))}
             </div>
           </div>
