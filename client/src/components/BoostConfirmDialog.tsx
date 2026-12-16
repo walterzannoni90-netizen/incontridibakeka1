@@ -33,7 +33,7 @@ export default function BoostConfirmDialog({ boost, balance, loading = false, on
   return (
     <AlertDialog open={!!boost} onOpenChange={(open) => !open && !loading && onCancel()}>
       <AlertDialogContent className="overflow-hidden p-0 sm:max-w-md">
-        <div className="bg-gradient-to-r from-rose-600 via-fuchsia-600 to-rose-500 p-6 text-white">
+        <div className="bg-gradient-to-r from-rose-600 via-amber-600 to-rose-500 p-6 text-white">
           <Sparkles className="mb-3 h-8 w-8" />
           <AlertDialogHeader>
             <AlertDialogTitle className="text-xl text-white">
@@ -61,7 +61,7 @@ export default function BoostConfirmDialog({ boost, balance, loading = false, on
           <p className="text-xs text-muted-foreground">I crediti vengono scalati solo dopo questa conferma e l’operazione non è rimborsabile automaticamente.</p>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={loading}>Annulla</AlertDialogCancel>
-            <Button onClick={onConfirm} disabled={loading || remaining < 0} className="gap-2 bg-gradient-to-r from-rose-600 to-fuchsia-600 text-white">
+            <Button onClick={onConfirm} disabled={loading || remaining < 0} className="gap-2 bg-gradient-to-r from-rose-600 to-amber-600 text-white">
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Conferma e usa {boost?.credits || 0} crediti
             </Button>

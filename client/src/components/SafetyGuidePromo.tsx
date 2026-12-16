@@ -7,7 +7,7 @@ const GUIDE_PATH = "/downloads/guida-incontri-consapevoli.pdf?v=20260713-2";
 export default function SafetyGuidePromo() {
   return (
     <section className="relative overflow-hidden bg-[#0c0506] py-16 text-white md:py-24" aria-labelledby="safety-guide-title">
-      <div className="absolute inset-0 opacity-50 [background:radial-gradient(circle_at_12%_20%,rgba(139,92,246,.38),transparent_32%),radial-gradient(circle_at_86%_75%,rgba(244,114,182,.25),transparent_28%)]" />
+      <div className="absolute inset-0 opacity-50 [background:radial-gradient(circle_at_12%_20%,rgba(225,29,72,.38),transparent_32%),radial-gradient(circle_at_86%_75%,rgba(212,175,55,.25),transparent_28%)]" />
       <div className="container relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
         <div className="max-w-2xl">
           <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-rose-100 backdrop-blur">
@@ -22,7 +22,7 @@ export default function SafetyGuidePromo() {
           <div className="mt-7 grid max-w-xl gap-3 sm:grid-cols-3">
             {["Checklist rapide", "Privacy digitale", "Contatti utili"].map((item) => (
               <div key={item} className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[.06] px-3 py-3 text-sm font-semibold">
-                <span className="h-2 w-2 rounded-full bg-fuchsia-400" /> {item}
+                <span className="h-2 w-2 rounded-full bg-amber-400" /> {item}
               </div>
             ))}
           </div>
@@ -30,7 +30,7 @@ export default function SafetyGuidePromo() {
             <a
               href={GUIDE_PATH}
               download="Guida-Incontri-Consapevoli.pdf"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-[#2b1016] shadow-xl shadow-rose-950/30 transition hover:-translate-y-0.5 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-[#2b1016] shadow-xl shadow-rose-950/30 transition hover:-translate-y-0.5 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
               <Download className="h-5 w-5" /> Scarica la guida PDF
             </a>
@@ -47,7 +47,7 @@ export default function SafetyGuidePromo() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[520px] lg:mr-0">
-          <div className="absolute -inset-4 rotate-3 rounded-[2.5rem] bg-gradient-to-br from-rose-500/30 to-fuchsia-500/20 blur-xl" />
+          <div className="absolute -inset-4 rotate-3 rounded-[2.5rem] bg-gradient-to-br from-rose-500/30 to-amber-500/20 blur-xl" />
           <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-white/10 p-3 shadow-2xl shadow-black/40 backdrop-blur">
             <img
               src="/images/guida-incontri-home.jpg"
@@ -58,7 +58,7 @@ export default function SafetyGuidePromo() {
               height="1013"
             />
             <div className="absolute inset-x-7 bottom-7 rounded-2xl border border-white/15 bg-[#0d0608]/85 p-5 backdrop-blur-md">
-              <p className="text-xs font-bold uppercase tracking-[.2em] text-fuchsia-300">Guida essenziale</p>
+              <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-300">Guida essenziale</p>
               <p className="mt-1 font-poppins text-2xl font-black">Incontri consapevoli</p>
             </div>
           </div>

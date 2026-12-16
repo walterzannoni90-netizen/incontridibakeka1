@@ -12,7 +12,7 @@ const content = {
     action: "Esplora gli annunci",
     href: "/#ads-section",
     Icon: MapPin,
-    theme: "from-rose-950 via-rose-900/95 to-fuchsia-900/70",
+    theme: "from-rose-950 via-rose-900/95 to-amber-900/70",
   },
   safe: {
     eyebrow: "La tua privacy conta",
@@ -30,7 +30,7 @@ const content = {
     action: "Pubblica un annuncio",
     href: "/#publish",
     Icon: Sparkles,
-    theme: "from-fuchsia-950 via-red-900/95 to-rose-900/70",
+    theme: "from-amber-950 via-red-900/95 to-rose-900/70",
   },
   boost: {
     eyebrow: "Più visibilità, quando vuoi",
@@ -39,7 +39,7 @@ const content = {
     action: "Scopri crediti e Vetrina",
     href: "/shop",
     Icon: Zap,
-    theme: "from-amber-950 via-rose-950/95 to-fuchsia-900/75",
+    theme: "from-amber-950 via-rose-950/95 to-amber-900/75",
   },
 } satisfies Record<Variant, Record<string, unknown>>;
 

@@ -38,7 +38,7 @@ const BANNERS: PromoBanner[] = [
     href: "/?action=publish",
     image: "/images/hero-napoli.webp",
     imagePosition: "object-[68%_center]",
-    theme: "from-rose-950/95 via-rose-900/85 to-fuchsia-900/40",
+    theme: "from-rose-950/95 via-rose-900/85 to-amber-900/40",
     Icon: Sparkles,
   },
   {
@@ -74,7 +74,7 @@ const BANNERS: PromoBanner[] = [
     href: "/categoria/evento-festa/",
     image: "/images/categoria-eventi.webp",
     imagePosition: "object-[65%_center]",
-    theme: "from-fuchsia-950/95 via-red-900/85 to-amber-900/40",
+    theme: "from-amber-950/95 via-red-900/85 to-amber-900/40",
     Icon: CalendarHeart,
   },
   {
@@ -86,7 +86,7 @@ const BANNERS: PromoBanner[] = [
     href: "/#ads-section",
     image: "/images/categoria-coppie.webp",
     imagePosition: "object-[68%_center]",
-    theme: "from-rose-950/95 via-fuchsia-950/85 to-fuchsia-900/40",
+    theme: "from-rose-950/95 via-amber-950/85 to-amber-900/40",
     Icon: MessageCircle,
   },
   {
@@ -98,7 +98,7 @@ const BANNERS: PromoBanner[] = [
     href: "/shop",
     image: "/images/categoria-donna.webp",
     imagePosition: "object-[70%_center]",
-    theme: "from-amber-950/95 via-rose-950/85 to-fuchsia-900/40",
+    theme: "from-amber-950/95 via-rose-950/85 to-amber-900/40",
     Icon: Zap,
   },
 ];
@@ -155,7 +155,7 @@ export default function RotatingPromoBanner({
           }`}
         >
           <div className="max-w-2xl">
-            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-fuchsia-300">
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
               <Icon className="h-4 w-4" /> {banner.eyebrow}
             </div>
             <h2
@@ -172,7 +172,7 @@ export default function RotatingPromoBanner({
               type="button"
               onClick={handleClick}
               aria-label={`${banner.action}: ${banner.title}`}
-              className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-500 px-6 py-3 font-bold text-white shadow-xl shadow-fuchsia-950/40 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300"
+              className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 px-6 py-3 font-bold text-white shadow-xl shadow-amber-950/40 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
               {banner.action} <ArrowRight className="h-4 w-4" />
             </button>

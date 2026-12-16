@@ -19,7 +19,7 @@ export default function AdPhotoEditor({
   const total = existingPhotos.length + newPhotos.length;
 
   return (
-    <section className="rounded-2xl border border-rose-500/30/70 bg-gradient-to-br from-rose-950/60/80 to-fuchsia-950/40/60 p-4 dark:border-rose-900 dark:from-rose-950/30 dark:to-fuchsia-950/20">
+    <section className="rounded-2xl border border-rose-500/30/70 bg-gradient-to-br from-rose-950/60/80 to-amber-950/40/60 p-4 dark:border-rose-900 dark:from-rose-950/30 dark:to-amber-950/20">
       <input
         ref={inputRef}
         type="file"
