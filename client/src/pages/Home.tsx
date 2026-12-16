@@ -706,7 +706,7 @@ export default function Home({
       )}
 
       {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 shadow-sm">
+      <nav className="sticky top-0 z-50 border-b border-white/40 bg-white/85 shadow-[0_8px_30px_rgba(76,29,149,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/")}>
             <img src="/logo.svg" alt="Incontri di Bakeka" className="h-9 w-auto" />
@@ -1087,17 +1087,18 @@ export default function Home({
       </nav>
 
       {/* HERO SECTION — DASHBOARD per loggati, MARKETING per visitatori */}
-        <section className="relative min-h-[320px] md:min-h-[400px] overflow-hidden flex items-center">
+        <section className="relative flex min-h-[560px] items-center overflow-hidden md:min-h-[640px]">
           <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-primary to-purple-600" />
           <img
-            src="/images/guida-sicurezza-incontro.jpg"
+            src="/images/hero-napoli.webp"
             alt=""
             aria-hidden="true"
             fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-25"
+            className="absolute inset-0 h-full w-full scale-105 object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-purple-950/70 via-purple-950/20 to-transparent" />
-          <div className="relative container z-10 text-white py-8 md:py-0">
+          <div className="absolute inset-0 bg-gradient-to-r from-purple-950/90 via-purple-950/65 to-fuchsia-950/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-purple-950/80 via-transparent to-purple-950/20" />
+          <div className="relative container z-10 py-16 text-white md:py-24">
             {currentUser ? (
               /* DASHBOARD UTENTE LOGGATO */
               <div className="max-w-3xl mx-auto">
@@ -1143,21 +1144,21 @@ export default function Home({
             ) : (
               /* HERO MARKETING PER VISITATORI */
               <div className="flex flex-col items-center justify-center text-center">
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 text-sm">
+                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm shadow-lg backdrop-blur-md">
                   <Shield className="w-4 h-4" />
                   <span>Controlli, segnalazioni e annunci gestiti dagli utenti.</span>
                 </div>
-                <h1 className="text-4xl md:text-6xl font-bold mb-3 md:mb-4 font-poppins drop-shadow-lg">
+                <h1 className="mb-5 max-w-4xl font-poppins text-5xl font-extrabold leading-[1.02] tracking-tight drop-shadow-2xl md:text-7xl">
                   {marketingHeading}
                 </h1>
-                <p className="text-lg md:text-2xl mb-6 md:mb-8 opacity-90 max-w-2xl px-2">
+                <p className="mb-9 max-w-2xl px-2 text-lg leading-relaxed text-white/90 md:text-2xl">
                   {marketingSubheading}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full sm:w-auto px-4 sm:px-0">
-                  <Button size="lg" variant="secondary" className="gap-2 w-full sm:w-auto shadow-lg" onClick={runSearch} aria-label="Vai all'elenco degli annunci con filtri">
+                  <Button size="lg" variant="secondary" className="h-14 w-full gap-2 rounded-full px-8 text-base font-bold shadow-2xl transition hover:-translate-y-0.5 sm:w-auto" onClick={runSearch} aria-label="Vai all'elenco degli annunci con filtri">
                     <Search className="w-5 h-5" /> Scopri gli annunci
                   </Button>
-                  <Button size="lg" variant="outline" className="gap-2 w-full sm:w-auto bg-white/90 hover:bg-white border-white text-primary shadow-lg" onClick={() => setAuthModal("register")} aria-label="Registrati e pubblica gratis il tuo annuncio">
+                  <Button size="lg" variant="outline" className="h-14 w-full gap-2 rounded-full border-white bg-white/95 px-8 text-base font-bold text-primary shadow-2xl transition hover:-translate-y-0.5 hover:bg-white sm:w-auto" onClick={() => setAuthModal("register")} aria-label="Registrati e pubblica gratis il tuo annuncio">
                     <Sparkles className="w-5 h-5" /> Pubblica gratis
                   </Button>
                 </div>
@@ -1169,14 +1170,14 @@ export default function Home({
         <SitePromoBanner variant="discover" />
 
         {/* CATEGORIES */}
-        <section className="py-8 md:py-16 bg-muted/30 text-foreground">
+        <section className="bg-gradient-to-b from-violet-50 via-background to-background py-14 text-foreground md:py-24">
           <div className="container">
-            <h2 className="text-2xl md:text-3xl font-bold mb-2 md:mb-3 text-center font-poppins text-foreground">
+            <h2 className="mb-3 text-center font-poppins text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
             Sfoglia per Categoria
           </h2>
           <p className="text-center text-muted-foreground mb-6 md:mb-12">Le categorie con annunci attivi sono in primo piano; quelle ancora vuote sono in attesa del primo annuncio.</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
-            {sortedCategories.map((cat) => {
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-5">
+            {sortedCategories.map((cat, catIndex) => {
               const count = categoryCounts[cat.id] ?? 0;
               const empty = countsLoaded && count === 0;
               const selected = categoryFilter === cat.id;
@@ -1193,8 +1194,8 @@ export default function Home({
                   window.setTimeout(() => document.getElementById("ads-section")?.scrollIntoView({ behavior: "smooth" }), 0);
                 }}
               >
-              <Card className={`overflow-hidden cursor-pointer border border-border/60 bg-card shadow-sm transition-all duration-300 group hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-xl ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
-                <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500 sm:aspect-[4/3] lg:aspect-[4/5]">
+              <Card className={`group cursor-pointer overflow-hidden rounded-[1.75rem] border-0 bg-card shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
+                <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500">
                   <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <Heart className="h-12 w-12 text-white/40" />
                   </div>
@@ -1203,12 +1204,12 @@ export default function Home({
                     alt=""
                     aria-hidden="true"
                     onError={(event) => { event.currentTarget.style.display = "none"; }}
-                    className="absolute inset-0 h-full w-full object-cover saturate-[.92] transition duration-700 group-hover:scale-105 group-hover:saturate-110"
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent transition-all group-hover:from-black/75" />
-                  <div className="absolute inset-x-0 bottom-0 p-3 text-left">
-                    <p className="text-xs font-bold text-white drop-shadow md:text-sm">{cat.name}</p>
+                  <div className={`absolute inset-0 bg-gradient-to-t transition-all ${["from-violet-950/90 via-violet-950/10","from-fuchsia-950/90 via-fuchsia-950/10","from-indigo-950/90 via-indigo-950/10","from-rose-950/90 via-rose-950/10","from-purple-950/90 via-purple-950/10"][catIndex % 5]} to-transparent`} />
+                  <div className="absolute inset-x-0 bottom-0 p-4 text-left md:p-5">
+                    <p className="font-poppins text-base font-extrabold leading-tight text-white drop-shadow-lg md:text-lg">{cat.name}</p>
                     <p className="mt-0.5 text-[10px] font-medium text-white/75">
                       {!countsLoaded ? "…" : empty ? "Ancora nessun annuncio · pubblica il primo" : `${count} ${count === 1 ? "annuncio attivo" : "annunci attivi"}`}
                     </p>
@@ -1227,11 +1228,11 @@ export default function Home({
         </section>
 
         {/* ADS SECTION */}
-        <section className="scroll-mt-20 py-8 md:py-16 bg-background text-foreground" id="ads-section">
+        <section className="scroll-mt-20 bg-background py-14 text-foreground md:py-24" id="ads-section">
           <div className="container">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
               <div>
-                <h2 className="text-2xl md:text-3xl font-bold font-poppins text-foreground">
+                <h2 className="font-poppins text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
                   {hasActiveFilters ? "Risultati della ricerca" : "Annunci attivi"}
                 </h2>
                 <p className="text-sm text-muted-foreground mt-1" aria-live="polite">
@@ -1260,7 +1261,7 @@ export default function Home({
             </div>
 
             <form
-              className="mb-6 grid gap-3 rounded-2xl border border-border bg-muted/30 p-3 sm:grid-cols-[1.4fr_1fr_1fr] md:p-4"
+              className="mb-8 grid gap-3 rounded-[1.75rem] border border-violet-100 bg-violet-50/70 p-4 shadow-sm sm:grid-cols-[1.4fr_1fr_1fr] md:p-5"
               role="search"
               aria-label="Filtra gli annunci"
               onSubmit={(event) => event.preventDefault()}
@@ -1362,12 +1363,12 @@ export default function Home({
                 return (
                 <Card
                   key={ad.id}
-                  className={`group overflow-hidden cursor-pointer transition-all duration-500 ${
+                  className={`group cursor-pointer overflow-hidden rounded-[1.75rem] border-0 shadow-[0_16px_40px_rgba(15,23,42,0.12)] transition-all duration-500 ${
                     ad.is_sponsored ? "ring-1 ring-accent/40" : ""
                   } ${isAdPromoted(ad) ? "ring-1 ring-primary/30" : ""} hover:shadow-2xl hover:-translate-y-1.5`}
                   onClick={() => navigate(`/ad/${slugify(ad.title)}-${ad.id}`)}
                 >
-                    <div className="relative h-36 md:h-52 bg-gradient-to-br from-primary/20 to-purple-300/20 overflow-hidden">
+                    <div className="relative h-44 overflow-hidden bg-gradient-to-br from-primary/20 to-purple-300/20 md:h-64">
                       {ad.image ? (
                         <img
                           src={ad.image}
