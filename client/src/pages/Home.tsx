@@ -102,7 +102,7 @@ export default function Home({
   initialCategory?: string | null;
 }) {
   const { navigate } = useRouter();
-  const { user: currentUser, login, register, logout, updateUser } = useAuth();
+  const { user: currentUser, login, register, requestPasswordReset, logout, updateUser } = useAuth();
   const { handlePaymentCallback: stripePaymentCallback } = useStripe();
   const { theme, toggleTheme } = useTheme();
   const [ads, setAds] = useState<Ad[]>([]);
@@ -116,9 +116,10 @@ export default function Home({
   const [hasMore, setHasMore] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(initialCategory || null);
-  const [authModal, setAuthModal] = useState<"login" | "register" | null>(null);
+  const [authModal, setAuthModal] = useState<"login" | "register" | "forgot" | null>(null);
   const [publishOpen, setPublishOpen] = useState(false);
   const [authForm, setAuthForm] = useState({ name: "", email: "", password: "" });
+  const [resetInviato, setResetInviato] = useState(false);
   const [publishForm, setPublishForm] = useState({
     title: "",
     description: "",
@@ -441,6 +442,22 @@ export default function Home({
   };
 
   const handleAuth = async () => {
+    if (authModal === "forgot") {
+      if (!authForm.email) {
+        alert("Inserisci la tua email.");
+        return;
+      }
+      setBusy(true);
+      try {
+        await requestPasswordReset(authForm.email);
+        setResetInviato(true);
+      } catch {
+        alert("Non è stato possibile inviare l'email. Controlla l'indirizzo e riprova.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (!authForm.email || !authForm.password || (authModal === "register" && !authForm.name)) {
       alert("Compila tutti i campi richiesti.");
       return;
@@ -1634,7 +1651,7 @@ export default function Home({
             <Card className="w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold font-poppins">
-                  {authModal === "login" ? "Accedi" : "Registrati"}
+                  {authModal === "login" ? "Accedi" : authModal === "register" ? "Registrati" : "Password dimenticata"}
                 </h2>
                 <button onClick={() => setAuthModal(null)} className="text-2xl text-muted-foreground hover:text-foreground">×</button>
               </div>
@@ -1653,6 +1670,19 @@ export default function Home({
                   value={authForm.email}
                   onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
                 />
+                {authModal === "forgot" && !resetInviato && (
+                  <p className="text-sm text-muted-foreground">
+                    Inserisci l'email del tuo account: ti invieremo un link per
+                    impostare una nuova password.
+                  </p>
+                )}
+                {authModal === "forgot" && resetInviato && (
+                  <p className="text-sm text-emerald-300">
+                    Se l'email è registrata, riceverai un link per impostare una
+                    nuova password. Controlla anche la cartella spam.
+                  </p>
+                )}
+                {authModal !== "forgot" && (
                 <Input
                   placeholder="Password"
                   type="password"
@@ -1660,9 +1690,19 @@ export default function Home({
                   onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
                   onKeyDown={(e) => e.key === "Enter" && handleAuth()}
                 />
+                )}
+                {authModal === "login" && (
+                  <button
+                    type="button"
+                    className="text-sm text-violet-300 underline-offset-4 hover:underline"
+                    onClick={() => { setResetInviato(false); setAuthModal("forgot"); }}
+                  >
+                    Password dimenticata?
+                  </button>
+                )}
 
                 <Button className="w-full" onClick={handleAuth} disabled={busy}>
-                  {busy ? "Attendi..." : authModal === "login" ? "Entra" : "Crea account"}
+                  {busy ? "Attendi..." : authModal === "login" ? "Entra" : authModal === "register" ? "Crea account" : "Invia link di recupero"}
                 </Button>
 
                 <Button
@@ -1670,7 +1710,7 @@ export default function Home({
                   className="w-full"
                   onClick={() => setAuthModal(authModal === "login" ? "register" : "login")}
                 >
-                  {authModal === "login" ? "Non hai un account? Registrati" : "Hai gia un account? Accedi"}
+                  {authModal === "login" ? "Non hai un account? Registrati" : authModal === "register" ? "Hai gia un account? Accedi" : "Torna ad Accedi"}
                 </Button>
               </div>
             </Card>
