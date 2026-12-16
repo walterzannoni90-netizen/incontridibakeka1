@@ -47,13 +47,34 @@ function validateEntry(entry) {
 }
 
 function main() {
+  const seoEntries = readManifest("seo-urls.json");
+  // Difesa in profondita: citta/categorie/annunci entrano in sitemap solo
+  // dal manifest SEO e solo con annunci attivi (count > 0). Le pagine
+  // vuote sono generate come noindex e non devono mai finire qui.
+  const indexableSeoEntries = seoEntries.filter((entry) => {
+    if (typeof entry.count === "number" && entry.count <= 0) return false;
+    const pathname = new URL(entry.loc).pathname;
+    if (
+      pathname.startsWith("/incontri/") ||
+      pathname.startsWith("/categoria/") ||
+      pathname.startsWith("/ad/")
+    ) {
+      return entry.count === undefined || entry.count > 0;
+    }
+    return true;
+  });
+  if (seoEntries.length === 0) {
+    console.log(
+      "Sitemap: nessun annuncio/citta/categoria nel manifest SEO (dati assenti o nessun annuncio attivo); incluse solo home, landing e blog",
+    );
+  }
   const entries = [
     { loc: `${SITE_URL}/` },
     { loc: `${SITE_URL}/bacheca-incontri/` },
     { loc: `${SITE_URL}/pubblica-annuncio/` },
     { loc: `${SITE_URL}/blog/` },
     ...readManifest("blog-urls.json"),
-    ...readManifest("seo-urls.json"),
+    ...indexableSeoEntries,
   ].map(validateEntry);
 
   const unique = new Map();

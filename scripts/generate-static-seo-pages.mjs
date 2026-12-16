@@ -45,8 +45,8 @@ function setTag(html, pattern, replacement) {
 }
 
 const prerenderStyles = `<style id="seo-prerender-style">
-  #root{min-height:100vh;background:#090713;color:#f8f7ff;font-family:Inter,system-ui,sans-serif}
-  .seo-page{width:min(1040px,calc(100% - 36px));margin:auto;padding:42px 0 64px}.seo-nav{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}.seo-nav a,.seo-chip{color:#c4b5fd;text-decoration:none}.seo-hero{padding:28px;border:1px solid #342a52;border-radius:26px;background:radial-gradient(circle at 90% 0,#db277733,transparent 35%),linear-gradient(145deg,#1b1530,#100c1d)}.seo-hero h1{font-size:clamp(2rem,6vw,4.2rem);line-height:1.04;margin:0 0 14px}.seo-hero p{max-width:760px;color:#c7c2d6;line-height:1.7}.seo-section{margin-top:34px}.seo-section h2{font-size:1.65rem}.seo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0;list-style:none}.seo-card{height:100%;padding:20px;border:1px solid #342a52;border-radius:18px;background:#171229}.seo-card a{color:#fff;font-weight:850;text-decoration:none;font-size:1.08rem}.seo-card p{color:#c7c2d6;line-height:1.55}.seo-meta{color:#67e8f9;font-size:.82rem}.seo-chips{display:flex;flex-wrap:wrap;gap:9px}.seo-chip{border:1px solid #342a52;border-radius:999px;padding:8px 12px;background:#ffffff08}.seo-notice{border-left:4px solid #22d3ee;background:#22d3ee0d;padding:15px 18px;border-radius:0 14px 14px 0;color:#c7c2d6}@media(max-width:700px){.seo-list{grid-template-columns:1fr}.seo-hero{padding:22px}}
+  #root{min-height:100vh;background:linear-gradient(180deg,#f5f3ff,#fff 45%,#fdf2f8);color:#0f172a;font-family:Inter,system-ui,sans-serif}
+  .seo-page{width:min(1040px,calc(100% - 36px));margin:auto;padding:42px 0 64px}.seo-nav{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}.seo-nav a{color:#6d28d9;font-weight:700;text-decoration:none}.seo-hero{padding:28px;border:1px solid #ede9fe;border-radius:26px;background:radial-gradient(circle at 90% 0,#fbcfe866,transparent 35%),linear-gradient(145deg,#f5f3ff,#fff)}.seo-hero h1{font-size:clamp(2rem,6vw,4.2rem);line-height:1.04;margin:0 0 14px}.seo-hero p{max-width:760px;color:#475569;line-height:1.7}.seo-section{margin-top:34px}.seo-section h2{font-size:1.65rem}.seo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0;list-style:none}.seo-card{height:100%;padding:20px;border:1px solid #ede9fe;border-radius:18px;background:#fff;box-shadow:0 1px 3px #7c3aed14}.seo-card a{color:#0f172a;font-weight:850;text-decoration:none;font-size:1.08rem}.seo-card p{color:#475569;line-height:1.55}.seo-meta{color:#db2777;font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.seo-chips{display:flex;flex-wrap:wrap;gap:9px}.seo-chip{border:1px solid #ddd6fe;border-radius:999px;padding:8px 12px;background:#fff;color:#5b21b6;font-weight:600;text-decoration:none}.seo-cta{display:inline-block;border-radius:999px;padding:11px 18px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:800;text-decoration:none}.seo-notice{border-left:4px solid #8b5cf6;background:#f5f3ff;padding:15px 18px;border-radius:0 14px 14px 0;color:#334155}@media(max-width:700px){.seo-list{grid-template-columns:1fr}.seo-hero{padding:22px}}
 </style>`;
 
 function renderShell(
@@ -168,8 +168,13 @@ function latestUpdate(ads) {
 
 async function loadActiveAds() {
   if (!supabaseUrl || !supabaseKey) {
+    if (process.env.CI) {
+      throw new Error(
+        "VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY assenti in CI: build SEO interrotto per non pubblicare una sitemap senza annunci",
+      );
+    }
     console.log(
-      "SEO statico: credenziali Supabase assenti; città, categorie e annunci restano fuori dalla sitemap",
+      "SEO statico: credenziali Supabase assenti (build locale); città, categorie e annunci restano fuori dalla sitemap e le pagine vuote sono noindex",
     );
     return [];
   }
@@ -212,8 +217,9 @@ async function main() {
     byCategory.set(ad.category, categoryAds);
   }
 
+  // In sync con client/index.html.
   const homeDescription =
-    "Scopri e pubblica annunci personali per adulti nelle città italiane, con ricerca locale, messaggi e strumenti di segnalazione.";
+    "Scopri e pubblica annunci personali per maggiorenni nelle città italiane, con ricerca locale, messaggi e strumenti di segnalazione. Pubblicazione di base gratuita.";
   const activeCityLinks = [...byCity.entries()]
     .map(
       ([citySlug, group]) =>
@@ -247,7 +253,7 @@ async function main() {
         }
       : {}),
   };
-  const homeBody = `<main class="seo-page"><nav class="seo-nav"><a href="/blog/">Blog ufficiale</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica un annuncio</a></nav><section class="seo-hero"><span class="seo-meta">Piattaforma destinata esclusivamente a maggiorenni</span><h1>Annunci personali nelle città italiane</h1><p>${escapeHtml(homeDescription)}</p></section>${ads.length ? `<section class="seo-section"><h2>Annunci attivi aggiornati</h2><p>In questo aggiornamento sono presenti ${ads.length} annunci attivi in ${byCity.size} città. I contenuti disattivati non vengono inclusi nella sitemap.</p>${renderAdList(ads)}</section><section class="seo-section"><h2>Città con annunci attivi</h2><div class="seo-chips">${activeCityLinks}</div></section><section class="seo-section"><h2>Categorie disponibili</h2><div class="seo-chips">${activeCategoryLinks}</div></section>` : `<section class="seo-section"><p class="seo-notice">Gli annunci attivi vengono caricati dalla piattaforma. Non vengono inseriti profili dimostrativi per riempire la pagina.</p></section>`}<section class="seo-section"><h2>Prima di iniziare</h2><p>Controlla le informazioni del profilo, proteggi i dati personali e usa la funzione di segnalazione quando un contenuto non sembra conforme.</p><div class="seo-chips"><a class="seo-chip" href="/blog/incontri-sicuri-italia/">Guida alla sicurezza</a><a class="seo-chip" href="/blog/come-funziona-incontri-di-bakeka/">Guida alla piattaforma</a></div></section></main>`;
+  const homeBody = `<main class="seo-page"><nav class="seo-nav"><a href="/blog/">Blog ufficiale</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica un annuncio</a></nav><section class="seo-hero"><span class="seo-meta">Piattaforma destinata esclusivamente a maggiorenni</span><h1>Annunci personali nelle città italiane</h1><p>${escapeHtml(homeDescription)}</p></section>${ads.length ? `<section class="seo-section"><h2>Annunci attivi aggiornati</h2><p>In questo aggiornamento sono presenti ${ads.length} annunci attivi in ${byCity.size} città. I contenuti disattivati non vengono inclusi nella sitemap.</p>${renderAdList(ads)}</section><section class="seo-section"><h2>Città con annunci attivi</h2><div class="seo-chips">${activeCityLinks}</div></section><section class="seo-section"><h2>Categorie disponibili</h2><div class="seo-chips">${activeCategoryLinks}</div></section>` : `<section class="seo-section"><p class="seo-notice">La piattaforma è in crescita: gli annunci attivi vengono caricati in tempo reale e non inseriamo profili dimostrativi per riempire la pagina.</p><p><a class="seo-cta" href="/pubblica-annuncio/">Pubblica gratis il tuo annuncio</a></p></section>`}<section class="seo-section"><h2>Prima di iniziare</h2><p>Controlla le informazioni del profilo, proteggi i dati personali e usa la funzione di segnalazione quando un contenuto non sembra conforme.</p><div class="seo-chips"><a class="seo-chip" href="/blog/incontri-sicuri-italia/">Guida alla sicurezza</a><a class="seo-chip" href="/blog/come-funziona-incontri-di-bakeka/">Guida alla piattaforma</a></div></section></main>`;
   writeFileSync(
     INDEX,
     renderShell(shell, {
@@ -314,14 +320,14 @@ async function main() {
     writeRoute(
       route,
       renderShell(shell, {
-        title: `${ad.title} — Incontri a ${ad.city}`,
+        title: `${ad.title} — Incontri a ${ad.city} | Incontri di Bakeka`,
         description,
         canonical,
         schema,
         body,
       }),
     );
-    seoUrls.push({ loc: canonical, lastmod: ad.updated_at, type: "ad" });
+    seoUrls.push({ loc: canonical, lastmod: ad.updated_at, type: "ad", count: 1 });
   }
 
   const cityDefinitions = new Map(
@@ -337,10 +343,12 @@ async function main() {
     const count = cityAds.length;
     const route = `/incontri/${citySlug}`;
     const canonical = `${SITE_URL}${route}/`;
-    const title = `Incontri a ${city} — ${count ? `${count} annunci personali attivi` : "Annunci personali"}`;
+    // Stesse stringhe di citySeo() in client/src/lib/seo.ts: il title non
+    // contiene il conteggio, cosi non cambia dopo il rendering.
+    const title = `Incontri a ${city} — Annunci personali | Incontri di Bakeka`;
     const description = count
-      ? `Consulta ${count} annunci personali attivi pubblicati dagli utenti a ${city}, organizzati per categoria e data di aggiornamento.`
-      : `La pagina degli annunci personali a ${city} sarà indicizzabile quando saranno presenti contenuti attivi.`;
+      ? `Consulta ${count} ${count === 1 ? "annuncio personale attivo" : "annunci personali attivi"} a ${city} su Incontri di Bakeka: profili pubblicati da utenti maggiorenni, organizzati per categoria.`
+      : `Annunci personali per maggiorenni a ${city} su Incontri di Bakeka: scopri i profili attivi o pubblica gratis il tuo annuncio.`;
     const categoryCounts = [...new Set(cityAds.map((ad) => ad.category))].map(
       (categoryId) => ({
         id: categoryId,
@@ -394,7 +402,7 @@ async function main() {
           : []),
       ],
     };
-    const body = `<main class="seo-page"><nav class="seo-nav"><a href="/">Home</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica</a></nav><section class="seo-hero"><span class="seo-meta">Pagina locale aggiornata dagli annunci attivi</span><h1>Incontri a ${escapeHtml(city)}</h1><p>${escapeHtml(description)}</p></section>${count ? `<section class="seo-section"><h2>Annunci attivi a ${escapeHtml(city)}</h2>${renderAdList(cityAds)}</section><section class="seo-section"><h2>Categorie disponibili</h2><div class="seo-chips">${categoryCounts.map((item) => `<a class="seo-chip" href="/categoria/${item.id}/">${escapeHtml(categoryName(item.id))} · ${item.count}</a>`).join("")}</div></section>` : `<section class="seo-section"><p class="seo-notice">Nessun annuncio attivo al momento. Questa pagina è esclusa dalla sitemap e dai risultati di ricerca finché resta vuota.</p><a class="seo-chip" href="/pubblica-annuncio/">Pubblica il primo annuncio a ${escapeHtml(city)}</a></section>`}<section class="seo-section"><h2>Prima di contattare qualcuno</h2><p>Leggi con attenzione il profilo, proteggi i dati personali e non inviare anticipi o codici di accesso. Per il primo incontro scegli un luogo pubblico.</p><a class="seo-chip" href="/blog/incontri-sicuri-italia/">Guida alla sicurezza</a></section></main>`;
+    const body = `<main class="seo-page"><nav class="seo-nav"><a href="/">Home</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica</a></nav><section class="seo-hero"><span class="seo-meta">Pagina locale aggiornata dagli annunci attivi</span><h1>Incontri a ${escapeHtml(city)}</h1><p>${escapeHtml(description)}</p></section>${count ? `<section class="seo-section"><h2>Annunci attivi a ${escapeHtml(city)}</h2>${renderAdList(cityAds)}</section><section class="seo-section"><h2>Categorie disponibili</h2><div class="seo-chips">${categoryCounts.map((item) => `<a class="seo-chip" href="/categoria/${item.id}/">${escapeHtml(categoryName(item.id))} · ${item.count}</a>`).join("")}</div></section>` : `<section class="seo-section"><h2>Ancora nessun annuncio attivo a ${escapeHtml(city)}</h2><p>La piattaforma è in crescita e in questa città non ci sono ancora profili attivi. La pubblicazione di base è gratuita: scegli città, categoria e recapiti da mostrare e gestisci l'annuncio dal tuo account. Questa pagina resta fuori dalla sitemap e dai risultati di ricerca finché è vuota.</p><p><a class="seo-cta" href="/pubblica-annuncio/">Pubblica gratis il primo annuncio a ${escapeHtml(city)}</a></p>${activeCityLinks ? `<h3>Città con annunci attivi</h3><div class="seo-chips">${activeCityLinks}</div>` : ""}</section>`}<section class="seo-section"><h2>Prima di contattare qualcuno</h2><p>Leggi con attenzione il profilo, proteggi i dati personali e non inviare anticipi o codici di accesso. Per il primo incontro scegli un luogo pubblico.</p><a class="seo-chip" href="/blog/incontri-sicuri-italia/">Guida alla sicurezza</a></section></main>`;
     writeRoute(
       route,
       renderShell(shell, {
@@ -413,6 +421,7 @@ async function main() {
         loc: canonical,
         lastmod: latestUpdate(cityAds),
         type: "city",
+        count,
       });
   }
 
@@ -421,10 +430,11 @@ async function main() {
     const count = categoryAds.length;
     const route = `/categoria/${category.id}`;
     const canonical = `${SITE_URL}${route}/`;
-    const title = `${category.name} — ${count ? `${count} annunci personali attivi` : "Annunci personali"}`;
+    // Stesse stringhe di categorySeo() in client/src/lib/seo.ts.
+    const title = `${category.name} — Annunci personali in Italia | Incontri di Bakeka`;
     const description = count
-      ? `${category.description} Consulta ${count} annunci attivi pubblicati dagli utenti.`
-      : `${category.description} La pagina sarà indicizzabile quando saranno presenti annunci attivi.`;
+      ? `${category.description} Consulta ${count} ${count === 1 ? "annuncio attivo" : "annunci attivi"} su Incontri di Bakeka.`
+      : `${category.description} Scopri gli annunci attivi o pubblica gratis il tuo su Incontri di Bakeka.`;
     const cityCounts = [...new Set(categoryAds.map((ad) => ad.city))]
       .map((city) => ({
         city,
@@ -478,7 +488,7 @@ async function main() {
           : []),
       ],
     };
-    const body = `<main class="seo-page"><nav class="seo-nav"><a href="/">Home</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica</a></nav><section class="seo-hero"><span class="seo-meta">Categoria aggiornata dagli annunci attivi</span><h1>${escapeHtml(category.name)}</h1><p>${escapeHtml(description)}</p></section>${count ? `<section class="seo-section"><h2>Annunci attivi</h2>${renderAdList(categoryAds)}</section><section class="seo-section"><h2>Città presenti</h2><div class="seo-chips">${cityCounts.map((item) => `<a class="seo-chip" href="/incontri/${slugify(item.city)}/">${escapeHtml(item.city)} · ${item.count}</a>`).join("")}</div></section>` : `<section class="seo-section"><p class="seo-notice">Nessun annuncio attivo in questa categoria. La pagina è esclusa dalla sitemap e dai risultati di ricerca finché resta vuota.</p></section>`}<section class="seo-section"><h2>Contenuti pubblicati dagli utenti</h2><p>Leggi descrizione e recapiti con prudenza. Premium e Vetrina indicano visibilità temporanea e non sostituiscono i controlli prima di un contatto.</p><a class="seo-chip" href="/blog/riconoscere-annunci-sospetti/">Riconoscere un annuncio sospetto</a></section></main>`;
+    const body = `<main class="seo-page"><nav class="seo-nav"><a href="/">Home</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica</a></nav><section class="seo-hero"><span class="seo-meta">Categoria aggiornata dagli annunci attivi</span><h1>${escapeHtml(category.name)}</h1><p>${escapeHtml(description)}</p></section>${count ? `<section class="seo-section"><h2>Annunci attivi</h2>${renderAdList(categoryAds)}</section><section class="seo-section"><h2>Città presenti</h2><div class="seo-chips">${cityCounts.map((item) => `<a class="seo-chip" href="/incontri/${slugify(item.city)}/">${escapeHtml(item.city)} · ${item.count}</a>`).join("")}</div></section>` : `<section class="seo-section"><h2>Ancora nessun annuncio attivo in ${escapeHtml(category.name)}</h2><p>La piattaforma è in crescita e questa categoria è ancora vuota. Se è la sezione giusta per te, pubblica gratis il primo annuncio: scegli città e recapiti da mostrare e gestisci il profilo dal tuo account. Questa pagina resta fuori dalla sitemap e dai risultati di ricerca finché è vuota.</p><p><a class="seo-cta" href="/pubblica-annuncio/">Pubblica gratis in questa categoria</a></p>${activeCategoryLinks ? `<h3>Categorie con annunci attivi</h3><div class="seo-chips">${activeCategoryLinks}</div>` : ""}</section>`}<section class="seo-section"><h2>Contenuti pubblicati dagli utenti</h2><p>Leggi descrizione e recapiti con prudenza. Premium e Vetrina indicano visibilità temporanea e non sostituiscono i controlli prima di un contatto.</p><a class="seo-chip" href="/blog/riconoscere-annunci-sospetti/">Riconoscere un annuncio sospetto</a></section></main>`;
     writeRoute(
       route,
       renderShell(shell, {
@@ -497,6 +507,7 @@ async function main() {
         loc: canonical,
         lastmod: latestUpdate(categoryAds),
         type: "category",
+        count,
       });
   }
 
