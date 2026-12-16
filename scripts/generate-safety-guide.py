@@ -13,21 +13,21 @@ OUT = ROOT / "client/public/downloads/guida-incontri-consapevoli.pdf"
 IMG_COVER = ROOT / "client/public/images/guida-incontri-home.jpg"
 IMG_MEETING = ROOT / "client/public/images/guida-sicurezza-incontro.jpg"
 
-NAVY = HexColor("#100B22")
-INK = HexColor("#211A33")
-VIOLET = HexColor("#7C3AED")
-PINK = HexColor("#EC4899")
-PALE = HexColor("#F5F1FF")
-MUTED = HexColor("#6B6478")
+BLACK = HexColor("#0d0608")
+INK = HexColor("#2b171c")
+GOLD = HexColor("#b8860b")
+RED = HexColor("#e11d48")
+PALE = HexColor("#fff7ed")
+MUTED = HexColor("#8a6d5c")
 
 pdfmetrics.registerFont(TTFont("DV", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
 pdfmetrics.registerFont(TTFont("DV-Bold", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
 
 def page_bg(canvas, doc):
     canvas.saveState()
-    canvas.setFillColor(HexColor("#FCFAFF"))
+    canvas.setFillColor(HexColor("#fff8f0"))
     canvas.rect(0, 0, A5[0], A5[1], fill=1, stroke=0)
-    canvas.setFillColor(VIOLET)
+    canvas.setFillColor(GOLD)
     canvas.rect(0, A5[1] - 7, A5[0], 7, fill=1, stroke=0)
     canvas.setFont("DV", 7)
     canvas.setFillColor(MUTED)
@@ -37,24 +37,24 @@ def page_bg(canvas, doc):
 
 def cover(canvas, doc):
     canvas.saveState()
-    canvas.setFillColor(NAVY)
+    canvas.setFillColor(BLACK)
     canvas.rect(0, 0, A5[0], A5[1], fill=1, stroke=0)
     im = ImageReader(str(IMG_COVER))
     iw, ih = im.getSize()
     h = A5[1] * .58
     w = h * iw / ih
     canvas.drawImage(im, A5[0] - w * .86, 0, w, h, mask='auto')
-    canvas.setFillColor(HexColor("#A78BFA"))
+    canvas.setFillColor(HexColor("#fbbf24"))
     canvas.setFont("DV-Bold", 8)
     canvas.drawString(30, A5[1] - 48, "GUIDA GRATUITA  /  EDIZIONE 2026")
     canvas.setFillColor(white)
     canvas.setFont("DV-Bold", 29)
     canvas.drawString(30, A5[1] - 105, "PRIMA TU.")
     canvas.drawString(30, A5[1] - 139, "SEMPRE.")
-    canvas.setFillColor(HexColor("#F9A8D4"))
+    canvas.setFillColor(HexColor("#fda4af"))
     canvas.setFont("DV-Bold", 13)
     canvas.drawString(30, A5[1] - 173, "Incontri consapevoli")
-    canvas.setFillColor(HexColor("#DDD6FE"))
+    canvas.setFillColor(HexColor("#fde68a"))
     canvas.setFont("DV", 9)
     canvas.drawString(30, A5[1] - 193, "Privacy, confini, benessere e risorse utili")
     canvas.setFont("DV-Bold", 9)
@@ -63,21 +63,21 @@ def cover(canvas, doc):
     canvas.restoreState()
 
 styles = {
-    "eyebrow": ParagraphStyle("eyebrow", fontName="DV-Bold", fontSize=8, leading=11, textColor=PINK, spaceAfter=8),
+    "eyebrow": ParagraphStyle("eyebrow", fontName="DV-Bold", fontSize=8, leading=11, textColor=RED, spaceAfter=8),
     "h1": ParagraphStyle("h1", fontName="DV-Bold", fontSize=24, leading=27, textColor=INK, spaceAfter=14),
     "h2": ParagraphStyle("h2", fontName="DV-Bold", fontSize=16, leading=20, textColor=INK, spaceBefore=6, spaceAfter=8),
     "body": ParagraphStyle("body", fontName="DV", fontSize=9.3, leading=14, textColor=INK, spaceAfter=8),
     "small": ParagraphStyle("small", fontName="DV", fontSize=7.3, leading=10.5, textColor=MUTED, spaceAfter=5),
-    "call": ParagraphStyle("call", fontName="DV-Bold", fontSize=10, leading=14, textColor=VIOLET),
+    "call": ParagraphStyle("call", fontName="DV-Bold", fontSize=10, leading=14, textColor=GOLD),
     "center": ParagraphStyle("center", fontName="DV-Bold", fontSize=14, leading=18, textColor=white, alignment=TA_CENTER),
 }
 
 def p(txt, style="body"): return Paragraph(txt, styles[style])
 def bullet(title, text):
-    return Table([[Paragraph("●", ParagraphStyle("dot", fontName="DV-Bold", fontSize=10, textColor=PINK)), p(f"<b>{title}</b><br/>{text}")]], colWidths=[13, 313], style=TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
+    return Table([[Paragraph("●", ParagraphStyle("dot", fontName="DV-Bold", fontSize=10, textColor=RED)), p(f"<b>{title}</b><br/>{text}")]], colWidths=[13, 313], style=TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
 def card(title, text):
     t = Table([[p(title,"call")], [p(text,"body")]], colWidths=[326])
-    t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),PALE),('BOX',(0,0),(-1,-1),0.6,HexColor('#DDD6FE')),('LEFTPADDING',(0,0),(-1,-1),12),('RIGHTPADDING',(0,0),(-1,-1),12),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),8)]))
+    t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),PALE),('BOX',(0,0),(-1,-1),0.6,HexColor('#fde68a')),('LEFTPADDING',(0,0),(-1,-1),12),('RIGHTPADDING',(0,0),(-1,-1),12),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),8)]))
     return t
 
 doc = BaseDocTemplate(str(OUT), pagesize=A5, rightMargin=28, leftMargin=28, topMargin=34, bottomMargin=32, title="Prima tu. Sempre. - Incontri consapevoli", author="Incontri di Bakeka")
@@ -94,7 +94,7 @@ story += [p("05  /  SALUTE", "eyebrow"), p("Dopo un rapporto a rischio", "h1"), 
 story += [p("06  /  SE QUALCOSA VA STORTO", "eyebrow"), p("Prima la sicurezza, poi le decisioni", "h1"), bullet("Vai in un luogo sicuro", "Contatta una persona fidata o il 112. Non affrontare da solo chi ti minaccia."), bullet("Cura", "Puoi chiedere assistenza sanitaria anche se non hai ancora deciso se denunciare."), bullet("Preserva ciò che può servire", "Conserva messaggi, fotografie dei danni e dati dell'incontro. Evita di modificare i file originali."), bullet("Scegli i tuoi tempi", "Un centro antiviolenza o un professionista può spiegarti opzioni e accompagnarti senza sostituirsi alle tue scelte."), card("1522", "Servizio pubblico gratuito contro violenza e stalking, attivo 24 ore su 24. È disponibile anche una chat sul sito 1522.eu."), PageBreak()]
 story += [p("07  /  CONTATTI", "eyebrow"), p("Salva questa pagina", "h1"), card("112 · Emergenza", "Pericolo immediato, aggressione o emergenza sanitaria."), Spacer(1,9), card("1522 · Violenza e stalking", "Numero gratuito, attivo 24/7. Chat e mappa dei centri su www.1522.eu."), Spacer(1,9), card("Garante Privacy · Immagini intime", "Informazioni e segnalazioni su www.garanteprivacy.it/temi/revengeporn."), Spacer(1,9), card("Ministero della Salute · HIV e IST", "Informazioni ufficiali su www.salute.gov.it, sezione HIV/AIDS e infezioni sessualmente trasmesse."), Spacer(1,14), p("Se temi che qualcuno controlli il tuo telefono, usa un dispositivo sicuro e cancella solo ciò che puoi cancellare senza aumentare il rischio.","small"), PageBreak()]
 story += [p("FONTI E TRASPARENZA", "eyebrow"), p("Informazioni verificabili", "h1"), p("Questa guida è un contenuto editoriale originale di Incontri di Bakeka. Non è affiliata all'associazione o alla guida fornita come riferimento e non ne riproduce testi o identità visiva."), p("Fonti istituzionali consultate:"), bullet("Ministero della Salute", "Fattori di esposizione al rischio HIV; FAQ HIV e AIDS; materiali su prevenzione e test."), bullet("Presidenza del Consiglio", "Sito ufficiale 1522, servizio pubblico antiviolenza e stalking."), bullet("Numero Unico Europeo", "Materiali istituzionali del NUE 112."), bullet("Garante Privacy", "Pagina informativa e procedura sul revenge porn."), p("Indirizzi verificati il 13 luglio 2026. I servizi e le indicazioni possono cambiare: controlla sempre le fonti ufficiali.","small"), PageBreak()]
-story += [Spacer(1,100), Table([[p("PRIMA TU.<br/>SEMPRE.","center")]], colWidths=[326], rowHeights=[100], style=TableStyle([('BACKGROUND',(0,0),(-1,-1),NAVY),('VALIGN',(0,0),(-1,-1),'MIDDLE')])), Spacer(1,20), p("Condividi questa guida con chi potrebbe averne bisogno.","h2"), p("Scaricabile gratuitamente dalla home di Incontri di Bakeka."), p("© 2026 Incontri di Bakeka · Riproduzione consentita solo in forma integrale e senza modifiche.","small")]
+story += [Spacer(1,100), Table([[p("PRIMA TU.<br/>SEMPRE.","center")]], colWidths=[326], rowHeights=[100], style=TableStyle([('BACKGROUND',(0,0),(-1,-1),BLACK),('VALIGN',(0,0),(-1,-1),'MIDDLE')])), Spacer(1,20), p("Condividi questa guida con chi potrebbe averne bisogno.","h2"), p("Scaricabile gratuitamente dalla home di Incontri di Bakeka."), p("© 2026 Incontri di Bakeka · Riproduzione consentita solo in forma integrale e senza modifiche.","small")]
 
 doc.build(story)
 print(OUT)
