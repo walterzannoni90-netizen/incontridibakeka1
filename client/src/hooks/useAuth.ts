@@ -120,6 +120,20 @@ export function useAuth() {
     return data.user;
   }, []);
 
+  const requestPasswordReset = useCallback(async (email: string) => {
+    if (!supabase) throw new Error("Servizio non disponibile, riprova più tardi.");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/recupera-password`,
+    });
+    if (error) throw new Error(error.message);
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    if (!supabase) throw new Error("Servizio non disponibile, riprova più tardi.");
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw new Error(error.message);
+  }, []);
+
   const logout = useCallback(async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -137,6 +151,8 @@ export function useAuth() {
     isAdmin: user?.is_admin || false,
     login,
     register,
+    requestPasswordReset,
+    updatePassword,
     logout,
     updateUser,
   };
