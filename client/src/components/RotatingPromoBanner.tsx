@@ -38,7 +38,7 @@ const BANNERS: PromoBanner[] = [
     href: "/?action=publish",
     image: "/images/hero-napoli.webp",
     imagePosition: "object-[68%_center]",
-    theme: "from-violet-950/95 via-violet-900/85 to-fuchsia-900/40",
+    theme: "from-rose-950/95 via-rose-900/85 to-fuchsia-900/40",
     Icon: Sparkles,
   },
   {
@@ -50,7 +50,7 @@ const BANNERS: PromoBanner[] = [
     href: "/incontri/napoli/",
     image: "/images/categoria-amicizia.webp",
     imagePosition: "object-[70%_center]",
-    theme: "from-indigo-950/95 via-violet-950/85 to-rose-900/40",
+    theme: "from-rose-950/95 via-rose-950/85 to-rose-900/40",
     Icon: MapPin,
   },
   {
@@ -62,7 +62,7 @@ const BANNERS: PromoBanner[] = [
     href: "/blog/incontri-sicuri-italia/",
     image: "/images/guida-sicurezza-incontro.jpg",
     imagePosition: "object-[72%_center]",
-    theme: "from-slate-950/95 via-indigo-950/85 to-cyan-900/40",
+    theme: "from-slate-950/95 via-rose-950/85 to-amber-900/40",
     Icon: ShieldCheck,
   },
   {
@@ -74,7 +74,7 @@ const BANNERS: PromoBanner[] = [
     href: "/categoria/evento-festa/",
     image: "/images/categoria-eventi.webp",
     imagePosition: "object-[65%_center]",
-    theme: "from-fuchsia-950/95 via-purple-900/85 to-amber-900/40",
+    theme: "from-fuchsia-950/95 via-red-900/85 to-amber-900/40",
     Icon: CalendarHeart,
   },
   {
@@ -86,7 +86,7 @@ const BANNERS: PromoBanner[] = [
     href: "/#ads-section",
     image: "/images/categoria-coppie.webp",
     imagePosition: "object-[68%_center]",
-    theme: "from-violet-950/95 via-fuchsia-950/85 to-pink-900/40",
+    theme: "from-rose-950/95 via-fuchsia-950/85 to-fuchsia-900/40",
     Icon: MessageCircle,
   },
   {
@@ -98,7 +98,7 @@ const BANNERS: PromoBanner[] = [
     href: "/shop",
     image: "/images/categoria-donna.webp",
     imagePosition: "object-[70%_center]",
-    theme: "from-amber-950/95 via-violet-950/85 to-fuchsia-900/40",
+    theme: "from-amber-950/95 via-rose-950/85 to-fuchsia-900/40",
     Icon: Zap,
   },
 ];
@@ -137,7 +137,7 @@ export default function RotatingPromoBanner({
       className={compact ? "py-6" : "container py-7 md:py-10"}
       aria-label={`Promozione: ${banner.eyebrow}`}
     >
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-violet-500/25 text-white shadow-2xl shadow-violet-950/40">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-rose-500/25 text-white shadow-2xl shadow-rose-950/40">
         <img
           src={banner.image}
           alt=""
@@ -155,7 +155,7 @@ export default function RotatingPromoBanner({
           }`}
         >
           <div className="max-w-2xl">
-            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-pink-300">
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-fuchsia-300">
               <Icon className="h-4 w-4" /> {banner.eyebrow}
             </div>
             <h2
@@ -172,7 +172,7 @@ export default function RotatingPromoBanner({
               type="button"
               onClick={handleClick}
               aria-label={`${banner.action}: ${banner.title}`}
-              className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-6 py-3 font-bold text-white shadow-xl shadow-pink-950/40 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
+              className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-500 px-6 py-3 font-bold text-white shadow-xl shadow-fuchsia-950/40 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300"
             >
               {banner.action} <ArrowRight className="h-4 w-4" />
             </button>
