@@ -235,7 +235,7 @@ export default function Home({
   }, [currentUserId]);
 
   useEffect(() => {
-    let title = "Incontri di Bakeka — Annunci personali in Italia";
+    let title = "Incontri di Bakeka — Annunci personali per adulti in Italia";
     let desc = "Scopri e pubblica annunci personali per adulti nelle città italiane, con messaggi e strumenti di segnalazione.";
     let path = "/";
     let robots = "index,follow,max-image-preview:large";
@@ -680,12 +680,12 @@ export default function Home({
     ? `Annunci personali a ${selectedCity}`
     : currentCategory
       ? currentCategory.name
-      : "Incontri tra adulti, semplici e discreti";
+      : "Annunci personali per adulti";
   const marketingSubheading = selectedCity
     ? `Annunci attivi pubblicati dagli utenti a ${selectedCity}. Se la bacheca è ancora vuota, puoi essere tra i primi a pubblicare gratis.`
     : currentCategory
       ? currentCategory.description
-      : "Siamo una piattaforma giovane: annunci pubblicati direttamente dagli utenti, conteggi reali e nessuna promessa esagerata. Sfoglia quelli attivi o pubblica gratis il tuo.";
+      : "La bacheca italiana degli annunci personali 18+: cerca per categoria e città, contatta in piattaforma con discrezione, oppure pubblica gratis il tuo annuncio in pochi minuti.";
 
   const INFO_CONTENT: Record<string, { title: string; body: string }> = {
     "chi-siamo": { title: "Chi Siamo", body: "Incontri di Bakeka è una piattaforma italiana per annunci personali tra adulti. Offriamo strumenti per pubblicare, cercare, contattare e segnalare contenuti, con attenzione a privacy e sicurezza." },
@@ -1115,7 +1115,7 @@ export default function Home({
       </nav>
 
       {/* HERO SECTION — DASHBOARD per loggati, MARKETING per visitatori */}
-        <section className="relative flex min-h-[560px] items-center overflow-hidden md:min-h-[640px]">
+        <section className="relative flex min-h-[520px] items-center overflow-hidden md:min-h-[600px]">
           <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-primary to-purple-600" />
           <img
             src="/images/hero-napoli.webp"
@@ -1174,7 +1174,7 @@ export default function Home({
               <div className="flex flex-col items-center justify-center text-center">
                 <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm shadow-lg backdrop-blur-md">
                   <Shield className="w-4 h-4" />
-                  <span>Controlli, segnalazioni e annunci gestiti dagli utenti.</span>
+                  <span>🔞 Solo maggiorenni · Bacheca annunci personali · Discrezione e segnalazioni</span>
                 </div>
                 <h1 className="mb-5 max-w-4xl font-poppins text-5xl font-extrabold leading-[1.02] tracking-tight drop-shadow-2xl md:text-7xl">
                   {marketingHeading}
@@ -1190,71 +1190,22 @@ export default function Home({
                     <Sparkles className="w-5 h-5" /> Pubblica gratis
                   </Button>
                 </div>
+                <nav aria-label="Categorie in evidenza" className="mt-8 flex max-w-3xl flex-wrap justify-center gap-2 px-2">
+                  {sortedCategories.slice(0,6).map((cat)=>(
+                    <a key={cat.id} href={`/categoria/${cat.id}/`} className="rounded-full border border-white/30 bg-black/35 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-violet-950">
+                      {cat.name}{(categoryCounts[cat.id]??0)>0 ? ` · ${categoryCounts[cat.id]}` : ""}
+                    </a>
+                  ))}
+                </nav>
+                <p className="mt-5 text-sm font-medium text-white/85" aria-live="polite">
+                  {countsLoaded ? `${totalActiveAds} ${totalActiveAds===1?"annuncio attivo":"annunci attivi"} · ${activeFooterCities.length} ${activeFooterCities.length===1?"città":"città"} con annunci · conteggi reali` : "Annunci pubblicati dagli utenti, conteggi reali"}
+                </p>
               </div>
             )}
           </div>
         </section>
 
         <RotatingPromoBanner slotOffset={0} />
-
-        {/* CATEGORIES */}
-        <section className="bg-gradient-to-b from-violet-950/60 via-background to-background py-14 text-foreground md:py-24">
-          <div className="container">
-            <h2 className="mb-3 text-center font-poppins text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
-            Sfoglia per Categoria
-          </h2>
-          <p className="text-center text-muted-foreground mb-6 md:mb-12">Le categorie con annunci attivi sono in primo piano; quelle ancora vuote sono in attesa del primo annuncio.</p>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-5">
-            {sortedCategories.map((cat, catIndex) => {
-              const count = categoryCounts[cat.id] ?? 0;
-              const empty = countsLoaded && count === 0;
-              const selected = categoryFilter === cat.id;
-              const destination = selected ? "/" : `/categoria/${cat.id}/`;
-              return (
-              <a
-                className="block h-full"
-                key={cat.id}
-                href={destination}
-                aria-label={empty ? `${cat.name}: ancora nessun annuncio, pubblica il primo` : `${cat.name}: ${count} annunci attivi`}
-                aria-current={selected ? "page" : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-                  navigate(destination);
-                  window.setTimeout(() => document.getElementById("ads-section")?.scrollIntoView({ behavior: "smooth" }), 0);
-                }}
-              >
-              <Card className={`group h-full cursor-pointer gap-0 overflow-hidden rounded-[1.75rem] border-0 bg-card py-0 shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
-                <div className="relative aspect-[3/4] h-full w-full overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500">
-                  <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                    <Heart className="h-12 w-12 text-white/40" />
-                  </div>
-                  <img
-                    src={cat.image}
-                    alt=""
-                    aria-hidden="true"
-                    onError={(event) => { event.currentTarget.style.display = "none"; }}
-                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className={`absolute inset-0 bg-gradient-to-t transition-all ${["from-violet-950/90 via-violet-950/10","from-fuchsia-950/90 via-fuchsia-950/10","from-indigo-950/90 via-indigo-950/10","from-rose-950/90 via-rose-950/10","from-purple-950/90 via-purple-950/10"][catIndex % 5]} to-transparent`} />
-                  <div className="absolute inset-x-0 bottom-0 p-4 text-left md:p-5">
-                    <p className="font-poppins text-base font-extrabold leading-tight text-white drop-shadow-lg md:text-lg">{cat.name}</p>
-                    <p className="mt-0.5 text-[10px] font-medium text-white/75">
-                      {!countsLoaded ? "…" : empty ? "Ancora nessun annuncio · pubblica il primo" : `${count} ${count === 1 ? "annuncio attivo" : "annunci attivi"}`}
-                    </p>
-                  </div>
-                  {selected && (
-                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-primary flex items-center justify-center">
-                      <span className="text-white text-xs">✓</span>
-                    </div>
-                  )}
-                </div>
-              </Card>
-              </a>
-            );})}
-          </div>
-          </div>
-        </section>
 
         {/* ADS SECTION */}
         <section className="scroll-mt-20 bg-background py-14 text-foreground md:py-24" id="ads-section">
@@ -1515,6 +1466,99 @@ export default function Home({
           </div>
         </section>
 
+
+        {/* CATEGORIES */}
+        <section className="bg-gradient-to-b from-violet-950/60 via-background to-background py-14 text-foreground md:py-24">
+          <div className="container">
+            <h2 className="mb-3 text-center font-poppins text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
+            Sfoglia per Categoria
+          </h2>
+          <p className="text-center text-muted-foreground mb-6 md:mb-12">Le categorie con annunci attivi sono in primo piano; quelle ancora vuote sono in attesa del primo annuncio.</p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-5">
+            {sortedCategories.map((cat, catIndex) => {
+              const count = categoryCounts[cat.id] ?? 0;
+              const empty = countsLoaded && count === 0;
+              const selected = categoryFilter === cat.id;
+              const destination = selected ? "/" : `/categoria/${cat.id}/`;
+              return (
+              <a
+                className="block h-full"
+                key={cat.id}
+                href={destination}
+                aria-label={empty ? `${cat.name}: ancora nessun annuncio, pubblica il primo` : `${cat.name}: ${count} annunci attivi`}
+                aria-current={selected ? "page" : undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+                  navigate(destination);
+                  window.setTimeout(() => document.getElementById("ads-section")?.scrollIntoView({ behavior: "smooth" }), 0);
+                }}
+              >
+              <Card className={`group h-full cursor-pointer gap-0 overflow-hidden rounded-[1.75rem] border-0 bg-card py-0 shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
+                <div className="relative aspect-[3/4] h-full w-full overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500">
+                  <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <Heart className="h-12 w-12 text-white/40" />
+                  </div>
+                  <img
+                    src={cat.image}
+                    alt=""
+                    aria-hidden="true"
+                    onError={(event) => { event.currentTarget.style.display = "none"; }}
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                    loading="lazy"
+                  />
+                  <div className={`absolute inset-0 bg-gradient-to-t transition-all ${["from-violet-950/90 via-violet-950/10","from-fuchsia-950/90 via-fuchsia-950/10","from-indigo-950/90 via-indigo-950/10","from-rose-950/90 via-rose-950/10","from-purple-950/90 via-purple-950/10"][catIndex % 5]} to-transparent`} />
+                  <div className="absolute inset-x-0 bottom-0 p-4 text-left md:p-5">
+                    <p className="font-poppins text-base font-extrabold leading-tight text-white drop-shadow-lg md:text-lg">{cat.name}</p>
+                    <p className="mt-0.5 text-[10px] font-medium text-white/75">
+                      {!countsLoaded ? "…" : empty ? "Ancora nessun annuncio · pubblica il primo" : `${count} ${count === 1 ? "annuncio attivo" : "annunci attivi"}`}
+                    </p>
+                  </div>
+                  {selected && (
+                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                      <span className="text-white text-xs">✓</span>
+                    </div>
+                  )}
+                </div>
+              </Card>
+              </a>
+            );})}
+          </div>
+          </div>
+        </section>
+
+        {/* COME FUNZIONA + FAQ */}
+        <section className="border-t border-border bg-[#0d0820] py-14 text-foreground md:py-20" aria-labelledby="come-funziona">
+          <div className="container">
+            <h2 id="come-funziona" className="mb-3 text-center font-poppins text-3xl font-extrabold md:text-5xl">Come funziona Bakeka</h2>
+            <p className="mx-auto mb-10 max-w-2xl text-center text-muted-foreground">Niente giri di parole: è una bacheca di annunci personali per adulti. Tu cerchi o pubblichi, noi teniamo ordine, discrezione e segnalazioni.</p>
+            <div className="grid gap-4 md:grid-cols-3 md:gap-6">
+              {[
+                ["1 · Cerca","Scegli categoria e città, filtra per parola chiave e apri solo gli annunci che ti interessano."],
+                ["2 · Contatta con discrezione","Iscriviti gratis e scrivi in piattaforma: decidi tu quando condividere i tuoi recapiti."],
+                ["3 · Pubblica gratis","Crea il tuo annuncio in pochi minuti, gestiscilo dal profilo e segnala chi non rispetta le regole."],
+              ].map(([t,d])=>(
+                <article key={t} className="rounded-3xl border border-violet-500/25 bg-[#17102a] p-6 shadow-xl">
+                  <h3 className="mb-2 font-poppins text-xl font-extrabold text-white">{t}</h3>
+                  <p className="text-sm leading-relaxed text-violet-200/85">{d}</p>
+                </article>
+              ))}
+            </div>
+            <div className="mx-auto mt-12 max-w-3xl">
+              <h2 className="mb-6 text-center font-poppins text-3xl font-extrabold">Domande frequenti</h2>
+              {[
+                ["Chi può usare Incontri di Bakeka?","Solo persone maggiorenni. Gli annunci sono personali e pubblicati dagli utenti: controlla sempre età, intenzioni e sicurezza prima di incontrarti."],
+                ["Pubblicare un annuncio è gratis?","Sì, la pubblicazione di base è gratuita. Eventuali crediti servono solo per opzioni extra di visibilità, se le scegli tu."],
+                ["Come proteggo la mia privacy?","Usa i messaggi in piattaforma, non condividere subito telefono, indirizzo o documenti e segnala comportamenti scorretti dal pulsante presente negli annunci."],
+                ["Gli annunci sono veri?","Mostriamo conteggi reali e annunci pubblicati dagli utenti, senza numeri gonfiati. Se un annuncio sembra falso o offensivo, segnalalo: verrà controllato."],
+              ].map(([q,a])=>(
+                <details key={q} className="group mb-3 rounded-2xl border border-border bg-card px-5 py-4">
+                  <summary className="cursor-pointer list-none font-bold text-foreground marker:hidden">{q}</summary>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* TRUST BADGES SECTION */}
         <section className="py-8 md:py-12 bg-muted/30 border-t border-border text-foreground">
@@ -2165,7 +2209,7 @@ export default function Home({
                     <img src="/logo.svg" alt="Incontri di Bakeka" className="h-8 w-auto" />
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Annunci personali per adulti, ricerca locale e strumenti di segnalazione.
+                    La bacheca italiana degli annunci personali per adulti: cerca per categoria e città, contatta con discrezione o pubblica gratis il tuo annuncio. Solo maggiorenni.
                   </p>
                 </div>
                 <div>
