@@ -737,7 +737,7 @@ export default function Home({
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#050303]/85 shadow-[0_8px_30px_rgba(69,10,10,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/")}>
-            <img src="/logo.svg" alt="Incontri di Bakeka" className="h-9 w-auto" />
+            <img src="/logo.svg?v=2" alt="Incontri di Bakeka" className="h-9 w-auto" />
           </div>
 
           {/* Desktop Menu */}
@@ -2206,7 +2206,7 @@ export default function Home({
               <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                 <div>
                   <div className="flex items-center gap-2 mb-4">
-                    <img src="/logo.svg" alt="Incontri di Bakeka" className="h-8 w-auto" />
+                    <img src="/logo.svg?v=2" alt="Incontri di Bakeka" className="h-8 w-auto" />
                   </div>
                   <p className="text-sm text-muted-foreground">
                     La bacheca italiana degli annunci personali per adulti: cerca per categoria e città, contatta con discrezione o pubblica gratis il tuo annuncio. Solo maggiorenni.
