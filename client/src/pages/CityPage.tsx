@@ -4,6 +4,7 @@ import { ITALIAN_CITIES, slugify } from "@shared/data";
 import { CATEGORIES } from "@/data/categories";
 import { useRouter } from "@/hooks/useRouter";
 import { supabase } from "@/lib/supabaseClient";
+import RotatingPromoBanner from "@/components/RotatingPromoBanner";
 import {
   adPath,
   breadcrumbJsonLd,
@@ -354,6 +355,8 @@ export default function CityPage() {
             )}
           </>
         ) : null}
+
+        <RotatingPromoBanner slotOffset={2} compact />
 
         <section className="mt-10 rounded-3xl border border-pink-500/20 bg-[#17102a]/90 p-6 shadow-sm md:p-8">
           <h2 className="font-poppins text-xl font-bold">

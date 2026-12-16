@@ -12,7 +12,7 @@ import { purchaseBoost } from "@/lib/boost";
 import { useTheme } from "@/contexts/ThemeContext";
 import { ITALIAN_CITIES, COUNTRIES, slugify } from "@shared/data";
 import { Heart, MapPin, Star, Search, LogOut, LogIn, Menu, X, Plus, ChevronDown, MessageCircle, Moon, Sun, Bookmark, Shield, Eye, Sparkles, ImagePlus, Lock, Loader2, Clock, Calendar, Crown, Package, TrendingUp, CheckCircle2, Coins, Instagram } from "lucide-react";
-import SitePromoBanner from "@/components/SitePromoBanner";
+import RotatingPromoBanner from "@/components/RotatingPromoBanner";
 import SafetyGuidePromo from "@/components/SafetyGuidePromo";
 import { trackEvent } from "@/lib/analytics";
 import BoostConfirmDialog, { type PendingBoost } from "@/components/BoostConfirmDialog";
@@ -1184,7 +1184,7 @@ export default function Home({
           </div>
         </section>
 
-        <SitePromoBanner variant="discover" />
+        <RotatingPromoBanner slotOffset={0} />
 
         {/* CATEGORIES */}
         <section className="bg-gradient-to-b from-violet-950/60 via-background to-background py-14 text-foreground md:py-24">
@@ -2133,6 +2133,8 @@ export default function Home({
             </Card>
           </div>
         )}
+
+        <RotatingPromoBanner slotOffset={3} />
 
         <SafetyGuidePromo />
 
