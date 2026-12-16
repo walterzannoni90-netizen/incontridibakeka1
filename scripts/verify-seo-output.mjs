@@ -145,9 +145,9 @@ function main() {
     ) {
       fail(`Title categoria non stabile per ${url}: ${title}`);
     }
-    // Identita visiva unica: niente prerender scuro nelle pagine SEO.
-    if (/#090713|color-scheme:\s*dark/i.test(html))
-      fail(`Prerender scuro residuo nella pagina indicizzabile: ${url}`);
+    // Identita visiva unica: tema scuro coerente anche nel prerender SEO.
+    if (!/color-scheme[^>]{0,40}dark/i.test(html))
+      fail(`Prerender non in tema scuro nella pagina indicizzabile: ${url}`);
     // Link interni reali con slash finale verso le sezioni SEO.
     for (const match of html.matchAll(
       /href="(\/(?:incontri|categoria|blog|ad)\/[^"#?]*)"/g,
