@@ -218,8 +218,7 @@ async function main() {
   }
 
   // In sync con client/index.html.
-  const homeDescription =
-    "Scopri e pubblica annunci personali per maggiorenni nelle città italiane, con ricerca locale, messaggi e strumenti di segnalazione. Pubblicazione di base gratuita.";
+  const homeDescription = "Bacheca di annunci personali per adulti in Italia: cerca per categoria e città, contatta con discrezione o pubblica gratis il tuo annuncio. Solo maggiorenni.";
   const activeCityLinks = [...byCity.entries()]
     .map(
       ([citySlug, group]) =>
@@ -235,7 +234,7 @@ async function main() {
   const homeSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: "Incontri di Bakeka — Annunci personali in Italia",
+    name: "Incontri di Bakeka — Annunci personali per adulti in Italia",
     description: homeDescription,
     url: `${SITE_URL}/`,
     ...(ads.length
@@ -253,11 +252,11 @@ async function main() {
         }
       : {}),
   };
-  const homeBody = `<main class="seo-page"><nav class="seo-nav"><a href="/blog/">Blog ufficiale</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica un annuncio</a></nav><section class="seo-hero"><span class="seo-meta">Piattaforma destinata esclusivamente a maggiorenni</span><h1>Annunci personali nelle città italiane</h1><p>${escapeHtml(homeDescription)}</p></section>${ads.length ? `<section class="seo-section"><h2>Annunci attivi aggiornati</h2><p>In questo aggiornamento sono presenti ${ads.length} annunci attivi in ${byCity.size} città. I contenuti disattivati non vengono inclusi nella sitemap.</p>${renderAdList(ads)}</section><section class="seo-section"><h2>Città con annunci attivi</h2><div class="seo-chips">${activeCityLinks}</div></section><section class="seo-section"><h2>Categorie disponibili</h2><div class="seo-chips">${activeCategoryLinks}</div></section>` : `<section class="seo-section"><p class="seo-notice">La piattaforma è in crescita: gli annunci attivi vengono caricati in tempo reale e non inseriamo profili dimostrativi per riempire la pagina.</p><p><a class="seo-cta" href="/pubblica-annuncio/">Pubblica gratis il tuo annuncio</a></p></section>`}<section class="seo-section"><h2>Prima di iniziare</h2><p>Controlla le informazioni del profilo, proteggi i dati personali e usa la funzione di segnalazione quando un contenuto non sembra conforme.</p><div class="seo-chips"><a class="seo-chip" href="/blog/incontri-sicuri-italia/">Guida alla sicurezza</a><a class="seo-chip" href="/blog/come-funziona-incontri-di-bakeka/">Guida alla piattaforma</a></div></section></main>`;
+  const homeBody = `<main class="seo-page"><nav class="seo-nav"><a href="/blog/">Blog ufficiale</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica un annuncio</a></nav><section class="seo-hero"><span class="seo-meta">Piattaforma destinata esclusivamente a maggiorenni</span><h1>Annunci personali per adulti</h1><p>${escapeHtml(homeDescription)}</p></section>${ads.length ? `<section class="seo-section"><h2>Annunci attivi aggiornati</h2><p>In questo aggiornamento sono presenti ${ads.length} annunci attivi in ${byCity.size} città. I contenuti disattivati non vengono inclusi nella sitemap.</p>${renderAdList(ads)}</section><section class="seo-section"><h2>Città con annunci attivi</h2><div class="seo-chips">${activeCityLinks}</div></section><section class="seo-section"><h2>Categorie disponibili</h2><div class="seo-chips">${activeCategoryLinks}</div></section>` : `<section class="seo-section"><p class="seo-notice">La piattaforma è in crescita: gli annunci attivi vengono caricati in tempo reale e non inseriamo profili dimostrativi per riempire la pagina.</p><p><a class="seo-cta" href="/pubblica-annuncio/">Pubblica gratis il tuo annuncio</a></p></section>`}<section class="seo-section"><h2>Prima di iniziare</h2><p>Controlla le informazioni del profilo, proteggi i dati personali e usa la funzione di segnalazione quando un contenuto non sembra conforme.</p><div class="seo-chips"><a class="seo-chip" href="/blog/incontri-sicuri-italia/">Guida alla sicurezza</a><a class="seo-chip" href="/blog/come-funziona-incontri-di-bakeka/">Guida alla piattaforma</a></div></section></main>`;
   writeFileSync(
     INDEX,
     renderShell(shell, {
-      title: "Incontri di Bakeka — Annunci personali in Italia",
+      title: "Incontri di Bakeka — Annunci personali per adulti in Italia",
       description: homeDescription,
       canonical: `${SITE_URL}/`,
       schema: homeSchema,
