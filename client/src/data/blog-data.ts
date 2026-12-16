@@ -20,10 +20,10 @@ export const blogArticles: BlogArticle[] = [
     categoryTitle: "La piattaforma",
     date: "16 luglio 2026",
     publishedAt: "2026-07-16",
-    updatedAt: "2026-07-16",
+    updatedAt: "2026-12-16",
     excerpt:
       "Una guida ufficiale per cercare annunci, usare i filtri, aprire un profilo e scegliere come comunicare sulla piattaforma.",
-    content: `Incontri di Bakeka è una piattaforma di annunci personali destinata esclusivamente a persone maggiorenni. Gli annunci visibili arrivano dal database della piattaforma: non mostriamo profili dimostrativi per riempire le pagine.
+    content: `Incontri di Bakeka è una piattaforma di annunci personali destinata esclusivamente a persone maggiorenni. Gli annunci visibili arrivano dal database della piattaforma: non mostriamo profili dimostrativi per riempire le pagine. La piattaforma è in crescita, quindi in alcune città o categorie gli annunci attivi possono essere ancora pochi o assenti: le pagine vuote lo dichiarano apertamente invece di simulare attività che non c'è.
 
 ## Cercare un annuncio
 
@@ -123,7 +123,7 @@ Indica un motivo chiaro e descrivi il comportamento osservato senza pubblicare d
     categoryTitle: "Visibilità",
     date: "13 luglio 2026",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-07-16",
+    updatedAt: "2026-12-16",
     excerpt:
       "Cosa cambia davvero tra annuncio di base e promozioni facoltative, come vengono mostrati costo, durata e scadenza.",
     content: `Su Incontri di Bakeka la pubblicazione di base e le promozioni sono separate. Questo permette di creare e gestire un annuncio senza confondere la sua esistenza con l'acquisto di maggiore visibilità.
@@ -134,7 +134,7 @@ L'annuncio di base viene pubblicato secondo i limiti mostrati nell'interfaccia. 
 
 ## Premium
 
-Premium è una promozione facoltativa applicata a uno specifico annuncio. Durante il periodo acquistato può abilitare il badge e le caratteristiche visive indicate nella piattaforma. Non certifica l'identità dell'autore e non sostituisce i controlli di sicurezza.
+Premium è una promozione facoltativa applicata a uno specifico annuncio. Durante il periodo acquistato può abilitare il badge e le caratteristiche visive indicate nella piattaforma. Non certifica l'identità dell'autore, non sostituisce i controlli di sicurezza e non garantisce contatti, risposte o incontri: aumenta solo la visibilità secondo le caratteristiche mostrate prima dell'acquisto.
 
 ## Vetrina
 
