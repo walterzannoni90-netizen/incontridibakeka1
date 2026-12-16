@@ -53,8 +53,8 @@ interface Ad {
 
 const BOOST_OPTIONS = [
   { days: 1, credits: 10, label: "Vetrina 1g", icon: Store, desc: "1 giorno in evidenza", color: "from-rose-500 to-red-600" },
-  { days: 3, credits: 30, label: "Vetrina 3g", icon: Store, desc: "3 giorni in evidenza", color: "from-red-500 to-fuchsia-600" },
-  { days: 7, credits: 70, label: "Vetrina 7g", icon: Store, desc: "1 settimana in evidenza", color: "from-fuchsia-500 to-rose-600" },
+  { days: 3, credits: 30, label: "Vetrina 3g", icon: Store, desc: "3 giorni in evidenza", color: "from-red-500 to-amber-600" },
+  { days: 7, credits: 70, label: "Vetrina 7g", icon: Store, desc: "1 settimana in evidenza", color: "from-amber-500 to-rose-600" },
   { days: 30, credits: 150, label: "Premium 30g", icon: Crown, desc: "5 foto + badge per 30 giorni", color: "from-amber-500 to-orange-600" },
 ];
 
@@ -360,14 +360,14 @@ export default function MyAds() {
                               disabled={!!busyBoost || !canAfford}
                               className={`relative group rounded-xl p-2.5 text-left transition-all duration-300 border ${
                                 canAfford
-                                  ? "bg-gradient-to-br from-red-950/60 to-fuchsia-950/40 dark:from-red-950/40 dark:to-fuchsia-950/40 border-red-500/30 dark:border-red-800 hover:shadow-lg hover:shadow-red-500/10 hover:-translate-y-0.5"
+                                  ? "bg-gradient-to-br from-red-950/60 to-amber-950/40 dark:from-red-950/40 dark:to-amber-950/40 border-red-500/30 dark:border-red-800 hover:shadow-lg hover:shadow-red-500/10 hover:-translate-y-0.5"
                                   : "bg-muted/30 border-border opacity-60"
                               } ${isBusy ? "pointer-events-none" : "cursor-pointer"}`}
                             >
                               {isBusy && (
                                 <div className="absolute inset-0 rounded-xl bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center z-10">
                                   <div className="w-full max-w-[80%] bg-muted rounded-full h-1.5 mb-2 overflow-hidden">
-                                    <div className="h-full bg-gradient-to-r from-red-500 to-fuchsia-500 animate-boost-progress rounded-full" />
+                                    <div className="h-full bg-gradient-to-r from-red-500 to-amber-500 animate-boost-progress rounded-full" />
                                   </div>
                                   <span className="text-[10px] font-medium text-foreground">{boostStep || "Elaborazione..."}</span>
                                 </div>
@@ -412,7 +412,7 @@ export default function MyAds() {
                               style={{
                                 left: `${Math.random() * 100}%`,
                                 top: "-5%",
-                                background: ["#e11d48","#f59e0b","#b8860b","#ec4899","#22c55e","#ef4444"][i % 6],
+                                background: ["#e11d48","#f59e0b","#b8860b","#e11d48","#22c55e","#ef4444"][i % 6],
                                 animationDelay: `${Math.random() * 0.8}s`,
                                 animationDuration: `${2 + Math.random() * 2}s`,
                                 transform: `rotate(${Math.random() * 360}deg)`,

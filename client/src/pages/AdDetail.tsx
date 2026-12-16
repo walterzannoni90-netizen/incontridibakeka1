@@ -275,7 +275,7 @@ export default function AdDetail() {
         </Button>
 
         <div className="relative grid grid-cols-1 gap-8 overflow-hidden rounded-3xl border border-rose-500/20 bg-gradient-to-br from-white via-[#0d0608] to-rose-50/70 p-4 shadow-2xl shadow-rose-950/10 md:p-7 lg:grid-cols-[1.08fr_.92fr] dark:border-rose-900/50 dark:from-background dark:via-background dark:to-rose-950/20">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-fuchsia-400/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl" />
           {/* Images migliorato */}
           <div className="animate-fade-up">
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-muted mb-4 group shadow-lg">
@@ -328,7 +328,7 @@ export default function AdDetail() {
                 </Badge>
               )}
               {vetrinaActive && (
-                <Badge className="absolute top-3 right-3 bg-gradient-to-r from-red-500 to-fuchsia-600 text-white border-0 shadow-lg">
+                <Badge className="absolute top-3 right-3 bg-gradient-to-r from-red-500 to-amber-600 text-white border-0 shadow-lg">
                   <Zap className="w-3 h-3 mr-1" /> In Vetrina
                 </Badge>
               )}
