@@ -274,7 +274,7 @@ export default function AdDetail() {
           Torna agli annunci
         </Button>
 
-        <div className="relative grid grid-cols-1 gap-8 overflow-hidden rounded-3xl border border-violet-100 bg-gradient-to-br from-white via-white to-violet-50/70 p-4 shadow-2xl shadow-violet-950/10 md:p-7 lg:grid-cols-[1.08fr_.92fr] dark:border-violet-900/50 dark:from-background dark:via-background dark:to-violet-950/20">
+        <div className="relative grid grid-cols-1 gap-8 overflow-hidden rounded-3xl border border-violet-500/20 bg-gradient-to-br from-white via-[#120b24] to-violet-50/70 p-4 shadow-2xl shadow-violet-950/10 md:p-7 lg:grid-cols-[1.08fr_.92fr] dark:border-violet-900/50 dark:from-background dark:via-background dark:to-violet-950/20">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-fuchsia-400/10 blur-3xl" />
           {/* Images migliorato */}
           <div className="animate-fade-up">
@@ -470,7 +470,7 @@ export default function AdDetail() {
 
             {/* Solo chiamate badge */}
             {ad.calls_only && (
-              <div className="flex items-center gap-2 mb-4 px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-sm font-medium text-amber-800 dark:text-amber-300">
+              <div className="flex items-center gap-2 mb-4 px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/40 text-sm font-medium text-amber-300 dark:text-amber-300">
                 <Phone className="w-4 h-4" />
                 Solo chiamate — contatta solo telefonicamente
               </div>
@@ -482,7 +482,7 @@ export default function AdDetail() {
                   variant={ad.calls_only ? "outline" : "default"}
                   className={`flex-1 gap-2 shadow-lg transition-all duration-200 hover:scale-[1.02] ${
                     ad.calls_only
-                      ? "border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                      ? "border-amber-200 dark:border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30"
                       : "border-green-300 dark:border-green-700 text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/30 hover:bg-green-100 dark:hover:bg-green-900/40"
                   }`}
                   asChild

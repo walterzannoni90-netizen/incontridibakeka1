@@ -98,7 +98,7 @@ export default function BlogPost() {
 
   if (!article) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-violet-50 via-background to-pink-50/60 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-violet-950/60 via-background to-pink-950/40/60 p-4">
         <div className="text-center">
           <h1 className="mb-2 font-poppins text-2xl font-bold">Articolo non trovato</h1>
           <p className="mb-4 text-muted-foreground">
@@ -113,21 +113,21 @@ export default function BlogPost() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-background to-pink-50/60 text-foreground">
+    <div className="min-h-screen bg-gradient-to-b from-violet-950/60 via-background to-pink-950/40/60 text-foreground">
       <article className="mx-auto max-w-6xl px-4 py-8 md:py-12">
         <a
           href="/blog/"
           onClick={spaLink("/blog")}
-          className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-violet-700 hover:text-violet-900"
+          className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-violet-300 hover:text-violet-100"
         >
           <ArrowLeft className="h-4 w-4" /> Torna al blog
         </a>
 
-        <header className="relative mb-10 overflow-hidden rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-pink-50 p-6 shadow-sm md:p-12">
+        <header className="relative mb-10 overflow-hidden rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-950/60 via-[#120b24] to-pink-950/40 p-6 shadow-sm md:p-12">
           <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-pink-200/40 blur-3xl" />
           <div className="relative max-w-4xl">
             <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <span className="rounded-full bg-violet-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-700">
+              <span className="rounded-full bg-violet-500/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-300">
                 {article.categoryTitle}
               </span>
               {article.city && (
@@ -145,7 +145,7 @@ export default function BlogPost() {
             <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">
               {article.excerpt}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold text-violet-800">
+            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold text-violet-200">
               <span className="flex items-center gap-1">
                 <Clock3 className="h-4 w-4" /> {readingMinutes} min di lettura
               </span>
@@ -158,8 +158,8 @@ export default function BlogPost() {
 
         <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
-            <div className="sticky top-6 rounded-2xl border border-violet-100 bg-white p-5 shadow-sm">
-              <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-700">
+            <div className="sticky top-6 rounded-2xl border border-violet-500/20 bg-[#17102a] p-5 shadow-sm">
+              <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-300">
                 <BookOpen className="h-4 w-4" /> In questa guida
               </p>
               <div className="space-y-3">
@@ -167,7 +167,7 @@ export default function BlogPost() {
                   <a
                     key={heading}
                     href={`#${headingId(heading)}`}
-                    className="block text-sm leading-snug text-muted-foreground hover:text-violet-700"
+                    className="block text-sm leading-snug text-muted-foreground hover:text-violet-300"
                   >
                     {heading}
                   </a>
@@ -176,7 +176,7 @@ export default function BlogPost() {
             </div>
           </aside>
 
-          <div className="rounded-3xl border border-violet-100 bg-white p-5 shadow-sm md:p-10">
+          <div className="rounded-3xl border border-violet-500/20 bg-[#17102a] p-5 shadow-sm md:p-10">
             {article.content.split("\n").map((line, index) => {
               if (line.startsWith("## ")) {
                 const heading = line.replace("## ", "");
@@ -245,12 +245,12 @@ export default function BlogPost() {
                   key={item.slug}
                   href={`/blog/${item.slug}/`}
                   onClick={spaLink(`/blog/${item.slug}`)}
-                  className="group block rounded-3xl border border-violet-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+                  className="group block rounded-3xl border border-violet-500/20 bg-[#17102a] p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-pink-600">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-pink-300">
                     {item.categoryTitle}
                   </span>
-                  <h3 className="mt-2 font-poppins font-bold leading-snug group-hover:text-violet-700">
+                  <h3 className="mt-2 font-poppins font-bold leading-snug group-hover:text-violet-300">
                     {item.title}
                   </h3>
                   <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
@@ -262,7 +262,7 @@ export default function BlogPost() {
           </section>
         )}
 
-        <div className="mt-12 rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50 to-pink-50 p-6 text-center md:p-8">
+        <div className="mt-12 rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-950/60 to-pink-950/40 p-6 text-center md:p-8">
           <h2 className="mb-2 font-poppins text-lg font-bold">
             Vuoi pubblicare il tuo annuncio?
           </h2>
@@ -282,7 +282,7 @@ export default function BlogPost() {
             <a
               href="/"
               onClick={spaLink("/")}
-              className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-5 py-2.5 text-sm font-bold text-violet-700 hover:border-violet-400"
+              className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-[#17102a] px-5 py-2.5 text-sm font-bold text-violet-300 hover:border-violet-400"
             >
               Vedi gli annunci attivi
             </a>

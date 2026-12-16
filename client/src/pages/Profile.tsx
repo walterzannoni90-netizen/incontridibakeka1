@@ -434,7 +434,7 @@ export default function Profile() {
                       <div className="border-t pt-3 mt-2">
                         <div className="flex items-center gap-1.5 mb-2">
                           <Rocket className="w-3.5 h-3.5 text-purple-500" />
-                          <p className="text-xs font-bold text-purple-600 dark:text-purple-400">Promuovi annuncio</p>
+                          <p className="text-xs font-bold text-purple-300 dark:text-purple-400">Promuovi annuncio</p>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           {BOOST_OPTIONS.map((opt) => {
@@ -448,7 +448,7 @@ export default function Profile() {
                                 disabled={!!busyBoost || !canAfford}
                                 className={`relative group rounded-xl p-2.5 text-left transition-all duration-300 border ${
                                   canAfford
-                                    ? "bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/40 dark:to-pink-950/40 border-purple-200 dark:border-purple-800 hover:shadow-lg hover:shadow-purple-500/10 hover:-translate-y-0.5"
+                                    ? "bg-gradient-to-br from-purple-950/60 to-pink-950/40 dark:from-purple-950/40 dark:to-pink-950/40 border-purple-500/30 dark:border-purple-800 hover:shadow-lg hover:shadow-purple-500/10 hover:-translate-y-0.5"
                                     : "bg-muted/30 border-border opacity-60"
                                 } ${isBusy ? "pointer-events-none" : "cursor-pointer"}`}
                               >
@@ -469,7 +469,7 @@ export default function Profile() {
                                         : "bg-muted"
                                   }`}>
                                     <Icon className={`w-3.5 h-3.5 ${
-                                      opt.type === "premium" ? "text-amber-600" : "text-purple-600"
+                                      opt.type === "premium" ? "text-amber-600" : "text-purple-300"
                                     }`} />
                                   </div>
                                   <div className="flex-1 min-w-0">
@@ -571,15 +571,15 @@ export default function Profile() {
             {/* Foto section */}
             <div className="mb-4">
               {!editHasActiveSponsorship && (
-                <div className="mb-4 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-4 dark:border-amber-800 dark:from-amber-950/30 dark:to-orange-950/20">
+                <div className="mb-4 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-4 dark:border-amber-500/40 dark:from-amber-950/30 dark:to-orange-950/20">
                   <div className="mb-3 flex items-start gap-3">
                     <Crown className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-                    <div><p className="font-bold text-amber-900 dark:text-amber-200">Vuoi aggiungere fino a 5 foto?</p><p className="text-xs text-amber-800/80 dark:text-amber-300/80">Attiva Premium per 30 giorni: verranno scalati 150 crediti e potrai aggiungere subito altre immagini.</p></div>
+                    <div><p className="font-bold text-amber-900 dark:text-amber-200">Vuoi aggiungere fino a 5 foto?</p><p className="text-xs text-amber-300/80 dark:text-amber-300/80">Attiva Premium per 30 giorni: verranno scalati 150 crediti e potrai aggiungere subito altre immagini.</p></div>
                   </div>
                   <Button type="button" onClick={() => requestBoost(editingAd, 150, 30, "premium")} disabled={!!busyBoost || (user.credits || 0) < 150} className="w-full gap-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:from-amber-600 hover:to-orange-700">
                     <Crown className="h-4 w-4" /> Premium 30 giorni · 150 crediti
                   </Button>
-                  {(user.credits || 0) < 150 && <p className="mt-2 text-center text-xs font-semibold text-red-600">Crediti insufficienti</p>}
+                  {(user.credits || 0) < 150 && <p className="mt-2 text-center text-xs font-semibold text-red-400">Crediti insufficienti</p>}
                 </div>
               )}
               <AdPhotoEditor

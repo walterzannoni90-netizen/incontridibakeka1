@@ -673,7 +673,7 @@ export default function Home({
       {/* 18+ DISCLAIMER */}
       {showDisclaimer && (
         <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-card rounded-2xl max-w-md w-full p-6 md:p-8 text-center shadow-2xl">
+          <div className="bg-[#17102a] dark:bg-card rounded-2xl max-w-md w-full p-6 md:p-8 text-center shadow-2xl">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-destructive/10 flex items-center justify-center">
               <span className="text-3xl font-bold text-destructive">18+</span>
             </div>
@@ -706,7 +706,7 @@ export default function Home({
       )}
 
       {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 border-b border-white/40 bg-white/85 shadow-[0_8px_30px_rgba(76,29,149,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#0a0618]/85 shadow-[0_8px_30px_rgba(76,29,149,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/")}>
             <img src="/logo.svg" alt="Incontri di Bakeka" className="h-9 w-auto" />
@@ -717,17 +717,17 @@ export default function Home({
             {/* City selector */}
             <div className="relative">
               <button
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 text-sm hover:bg-white/10 dark:hover:bg-gray-800 transition-colors"
                 onClick={() => { setCityDropdownOpen(!cityDropdownOpen); setCountryDropdownOpen(false); }}
               >
-                <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-400" />
                 {selectedCity || "Tutte le città"}
-                <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+                <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-gray-400" />
               </button>
               {cityDropdownOpen && (
-                <div className="absolute top-full right-0 mt-1 w-56 max-h-72 overflow-y-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 py-1">
+                <div className="absolute top-full right-0 mt-1 w-56 max-h-72 overflow-y-auto bg-[#17102a] dark:bg-gray-900 border border-white/10 dark:border-gray-700 rounded-lg shadow-lg z-50 py-1">
                   <button
-                    className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    className="w-full text-left px-3 py-2 text-sm text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800"
                     onClick={() => { setCityDropdownOpen(false); navigate("/"); }}
                   >
                     Tutte le città
@@ -738,7 +738,7 @@ export default function Home({
                     return (
                     <button
                       key={city}
-                      className={`w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${empty ? "opacity-55" : ""}`}
+                      className={`w-full text-left px-3 py-2 text-sm text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800 ${empty ? "opacity-55" : ""}`}
                       onClick={() => { setCityDropdownOpen(false); navigate(`/incontri/${slugify(city)}/`); }}
                     >
                       {city}{count > 0 ? <span className="text-xs text-muted-foreground"> · {count} {count === 1 ? "annuncio" : "annunci"}</span> : empty ? <span className="text-xs text-muted-foreground"> · nessun annuncio</span> : null}
@@ -752,18 +752,18 @@ export default function Home({
             {/* Country selector */}
             <div className="relative">
               <button
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 text-sm hover:bg-white/10 dark:hover:bg-gray-800 transition-colors"
                 onClick={() => { setCountryDropdownOpen(!countryDropdownOpen); setCityDropdownOpen(false); }}
               >
                 {COUNTRIES.find(c => c.code === selectedCountry)?.flag} {COUNTRIES.find(c => c.code === selectedCountry)?.name}
-                <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+                <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-gray-400" />
               </button>
               {countryDropdownOpen && (
-                <div className="absolute top-full right-0 mt-1 w-48 max-h-72 overflow-y-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 py-1">
+                <div className="absolute top-full right-0 mt-1 w-48 max-h-72 overflow-y-auto bg-[#17102a] dark:bg-gray-900 border border-white/10 dark:border-gray-700 rounded-lg shadow-lg z-50 py-1">
                   {COUNTRIES.map((c) => (
                     <button
                       key={c.code}
-                      className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2 text-gray-700 dark:text-gray-200"
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-white/10 dark:hover:bg-gray-800 flex items-center gap-2 text-gray-300 dark:text-gray-200"
                       onClick={() => handleCountrySelect(c.code)}
                     >
                       <span>{c.flag}</span> {c.name}
@@ -776,7 +776,7 @@ export default function Home({
             {/* Dark mode toggle */}
             {toggleTheme && (
               <button
-                className="flex items-center justify-center w-9 h-9 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="flex items-center justify-center w-9 h-9 rounded-lg border border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800 transition-colors"
                 onClick={toggleTheme}
                 aria-label="Cambia tema"
               >
@@ -787,7 +787,7 @@ export default function Home({
             <Input
               placeholder="Cerca annunci..."
               aria-label="Cerca annunci per parola chiave"
-              className="w-48 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-900"
+              className="w-48 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 bg-[#17102a] dark:bg-gray-900"
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -806,7 +806,7 @@ export default function Home({
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate("/shop")}
-                  className="gap-1.5 text-gray-700 dark:text-gray-200"
+                  className="gap-1.5 text-gray-300 dark:text-gray-200"
                 >
                   <span className="text-accent">💰</span>
                   <span className="font-semibold">{currentUser.credits || 0}</span>
@@ -815,7 +815,7 @@ export default function Home({
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate("/blog")}
-                  className="gap-1.5 text-gray-700 dark:text-gray-200 hidden md:inline-flex"
+                  className="gap-1.5 text-gray-300 dark:text-gray-200 hidden md:inline-flex"
                   title="Blog"
                 >
                   <span className="text-xs">📖</span>
@@ -825,7 +825,7 @@ export default function Home({
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate("/messages")}
-                  className="gap-1.5 text-gray-700 dark:text-gray-200"
+                  className="gap-1.5 text-gray-300 dark:text-gray-200"
                   title="Messaggi"
                 >
                   <MessageCircle className="w-4 h-4" />
@@ -834,26 +834,26 @@ export default function Home({
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate("/my-ads")}
-                  className="gap-1.5 text-gray-700 dark:text-gray-200"
+                  className="gap-1.5 text-gray-300 dark:text-gray-200"
                   title="I miei annunci"
                 >
                   <Package className="w-4 h-4" />
                 </Button>
                 <button
                   onClick={() => navigate("/profile")}
-                  className="flex items-center gap-2 px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                  className="flex items-center gap-2 px-2 py-1 rounded-lg bg-white/10 dark:bg-gray-800 border border-white/10 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                 >
                   <div className="w-7 h-7 rounded-full bg-primary/15 flex items-center justify-center text-primary font-bold text-sm">
                     {currentUser.name?.charAt(0).toUpperCase()}
                   </div>
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{currentUser.name}</span>
+                  <span className="text-sm font-medium text-gray-300 dark:text-gray-200">{currentUser.name}</span>
                 </button>
                 {currentUser.is_admin && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => navigate("/admin")}
-                    className="gap-1.5 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+                    className="gap-1.5 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200"
                   >
                     <span>⚙️</span> Admin
                   </Button>
@@ -862,7 +862,7 @@ export default function Home({
                   variant="outline"
                   size="sm"
                   onClick={logout}
-                  className="gap-1.5 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+                  className="gap-1.5 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200"
                 >
                   <LogOut className="w-4 h-4" /> Esci
                 </Button>
@@ -878,7 +878,7 @@ export default function Home({
           <div className="md:hidden flex items-center gap-2">
             {toggleTheme && (
               <button
-                className="flex items-center justify-center w-9 h-9 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="flex items-center justify-center w-9 h-9 rounded-lg border border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800 transition-colors"
                 onClick={toggleTheme}
                 aria-label="Cambia tema"
               >
@@ -886,7 +886,7 @@ export default function Home({
               </button>
             )}
             <button
-              className="flex items-center justify-center w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="flex items-center justify-center w-10 h-10 rounded-lg border border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800 transition-colors"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? "Chiudi menu" : "Apri menu"}
               aria-expanded={mobileMenuOpen}
@@ -902,25 +902,25 @@ export default function Home({
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950">
+          <div className="md:hidden border-t border-white/10 dark:border-gray-800 bg-[#17102a] dark:bg-gray-950">
             <div className="container py-4 space-y-3">
                 {/* City selector mobile */}
                 <div>
-                  <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Città</label>
+                  <label className="text-xs text-gray-400 dark:text-gray-400 mb-1 block">Città</label>
                   <button
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 text-sm"
                     onClick={() => setCityDropdownOpen(!cityDropdownOpen)}
                   >
                     <span className="flex items-center gap-1.5">
-                      <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                      <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-400" />
                       {selectedCity || "Tutte le città"}
                     </span>
-                    <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                    <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-400" />
                   </button>
                   {cityDropdownOpen && (
-                    <div className="mt-1 w-full max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg py-1 bg-white dark:bg-gray-900">
+                    <div className="mt-1 w-full max-h-48 overflow-y-auto border border-white/10 dark:border-gray-700 rounded-lg py-1 bg-[#17102a] dark:bg-gray-900">
                       <button
-                        className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+                        className="w-full text-left px-3 py-2 text-sm text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800"
                         onClick={() => { setCityDropdownOpen(false); setMobileMenuOpen(false); navigate("/"); }}
                       >
                         Tutte le città
@@ -931,7 +931,7 @@ export default function Home({
                         return (
                         <button
                           key={city}
-                          className={`w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${empty ? "opacity-55" : ""}`}
+                          className={`w-full text-left px-3 py-2 text-sm text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800 ${empty ? "opacity-55" : ""}`}
                           onClick={() => { setCityDropdownOpen(false); setMobileMenuOpen(false); navigate(`/incontri/${slugify(city)}/`); }}
                         >
                           {city}{count > 0 ? <span className="text-xs text-muted-foreground"> · {count} {count === 1 ? "annuncio" : "annunci"}</span> : empty ? <span className="text-xs text-muted-foreground"> · nessun annuncio</span> : null}
@@ -944,22 +944,22 @@ export default function Home({
 
                 {/* Country selector mobile */}
                 <div>
-                  <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Paese</label>
+                  <label className="text-xs text-gray-400 dark:text-gray-400 mb-1 block">Paese</label>
                   <button
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 text-sm"
                     onClick={() => setCountryDropdownOpen(!countryDropdownOpen)}
                   >
                     <span className="flex items-center gap-1.5">
                       {COUNTRIES.find(c => c.code === selectedCountry)?.flag} {COUNTRIES.find(c => c.code === selectedCountry)?.name}
                     </span>
-                    <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                    <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-400" />
                   </button>
                   {countryDropdownOpen && (
-                    <div className="mt-1 w-full max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg py-1 bg-white dark:bg-gray-900">
+                    <div className="mt-1 w-full max-h-48 overflow-y-auto border border-white/10 dark:border-gray-700 rounded-lg py-1 bg-[#17102a] dark:bg-gray-900">
                       {COUNTRIES.map((c) => (
                         <button
                           key={c.code}
-                          className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2 text-gray-700 dark:text-gray-200"
+                          className="w-full text-left px-3 py-2 text-sm hover:bg-white/10 dark:hover:bg-gray-800 flex items-center gap-2 text-gray-300 dark:text-gray-200"
                           onClick={() => handleCountrySelect(c.code)}
                         >
                           <span>{c.flag}</span> {c.name}
@@ -977,18 +977,18 @@ export default function Home({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && runSearch()}
-                className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-900"
+                className="border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 bg-[#17102a] dark:bg-gray-900"
               />
 
               {currentUser ? (
                 <>
                   {/* User info bar */}
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white/10 dark:bg-gray-800 border border-white/10 dark:border-gray-700">
                     <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center text-primary font-bold">
                       {currentUser.name?.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-700 dark:text-gray-200 truncate">{currentUser.name}</p>
+                      <p className="text-sm font-semibold text-gray-300 dark:text-gray-200 truncate">{currentUser.name}</p>
                       <button
                         className="text-xs text-accent font-semibold flex items-center gap-1"
                         onClick={() => { navigate("/shop"); setMobileMenuOpen(false); }}
@@ -1009,7 +1009,7 @@ export default function Home({
 
                   <Button
                     variant="outline"
-                    className="w-full gap-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+                    className="w-full gap-2 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200"
                     onClick={() => { navigate("/profile"); setMobileMenuOpen(false); }}
                   >
                     <Package className="w-4 h-4" /> Il mio Profilo
@@ -1017,14 +1017,14 @@ export default function Home({
 
                   <Button
                     variant="outline"
-                    className="w-full gap-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+                    className="w-full gap-2 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200"
                     onClick={() => { navigate("/messages"); setMobileMenuOpen(false); }}
                   >
                     <MessageCircle className="w-4 h-4" /> Messaggi
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full gap-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+                    className="w-full gap-2 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200"
                     onClick={() => { navigate("/my-ads"); setMobileMenuOpen(false); }}
                   >
                     <Package className="w-4 h-4" /> I miei Annunci
@@ -1033,7 +1033,7 @@ export default function Home({
                   {currentUser.is_admin && (
                     <Button
                       variant="outline"
-                      className="w-full gap-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+                      className="w-full gap-2 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200"
                       onClick={() => { navigate("/admin"); setMobileMenuOpen(false); }}
                     >
                       <span>⚙️</span> Pannello Admin
@@ -1042,7 +1042,7 @@ export default function Home({
 
                   <Button
                     variant="outline"
-                    className="w-full gap-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+                    className="w-full gap-2 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200"
                     onClick={() => { navigate("/shop"); setMobileMenuOpen(false); }}
                   >
                     <span>💰</span> Acquista Crediti
@@ -1050,7 +1050,7 @@ export default function Home({
 
                   <Button
                     variant="outline"
-                    className="w-full gap-2 border-gray-300 dark:border-gray-600 text-destructive hover:bg-destructive/5"
+                    className="w-full gap-2 border-white/20 dark:border-gray-600 text-destructive hover:bg-destructive/5"
                     onClick={() => { logout(); setMobileMenuOpen(false); }}
                   >
                     <LogOut className="w-4 h-4" /> Esci
@@ -1066,7 +1066,7 @@ export default function Home({
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full gap-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+                    className="w-full gap-2 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200"
                     onClick={() => { setAuthModal("register"); setMobileMenuOpen(false); }}
                   >
                     <Sparkles className="w-4 h-4" /> Registrati
@@ -1158,7 +1158,7 @@ export default function Home({
                   <Button size="lg" variant="secondary" className="h-14 w-full gap-2 rounded-full px-8 text-base font-bold shadow-2xl transition hover:-translate-y-0.5 sm:w-auto" onClick={runSearch} aria-label="Vai all'elenco degli annunci con filtri">
                     <Search className="w-5 h-5" /> Scopri gli annunci
                   </Button>
-                  <Button size="lg" variant="outline" className="h-14 w-full gap-2 rounded-full border-white bg-white/95 px-8 text-base font-bold text-primary shadow-2xl transition hover:-translate-y-0.5 hover:bg-white sm:w-auto" onClick={() => setAuthModal("register")} aria-label="Registrati e pubblica gratis il tuo annuncio">
+                  <Button size="lg" variant="outline" className="h-14 w-full gap-2 rounded-full border-white bg-white/95 px-8 text-base font-bold text-primary shadow-2xl transition hover:-translate-y-0.5 hover:bg-[#17102a] sm:w-auto" onClick={() => setAuthModal("register")} aria-label="Registrati e pubblica gratis il tuo annuncio">
                     <Sparkles className="w-5 h-5" /> Pubblica gratis
                   </Button>
                 </div>
@@ -1170,7 +1170,7 @@ export default function Home({
         <SitePromoBanner variant="discover" />
 
         {/* CATEGORIES */}
-        <section className="bg-gradient-to-b from-violet-50 via-background to-background py-14 text-foreground md:py-24">
+        <section className="bg-gradient-to-b from-violet-950/60 via-background to-background py-14 text-foreground md:py-24">
           <div className="container">
             <h2 className="mb-3 text-center font-poppins text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
             Sfoglia per Categoria
@@ -1194,7 +1194,7 @@ export default function Home({
                   window.setTimeout(() => document.getElementById("ads-section")?.scrollIntoView({ behavior: "smooth" }), 0);
                 }}
               >
-              <Card className={`group cursor-pointer overflow-hidden rounded-[1.75rem] border-0 bg-card shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
+              <Card className={`group cursor-pointer gap-0 overflow-hidden rounded-[1.75rem] border-0 bg-card py-0 shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
                 <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500">
                   <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <Heart className="h-12 w-12 text-white/40" />
@@ -1261,7 +1261,7 @@ export default function Home({
             </div>
 
             <form
-              className="mb-8 grid gap-3 rounded-[1.75rem] border border-violet-100 bg-violet-50/70 p-4 shadow-sm sm:grid-cols-[1.4fr_1fr_1fr] md:p-5"
+              className="mb-8 grid gap-3 rounded-[1.75rem] border border-violet-500/20 bg-violet-500/10 p-4 shadow-sm sm:grid-cols-[1.4fr_1fr_1fr] md:p-5"
               role="search"
               aria-label="Filtra gli annunci"
               onSubmit={(event) => event.preventDefault()}
@@ -1321,7 +1321,7 @@ export default function Home({
                 {[...Array(8)].map((_, i) => (
                   <div key={i} className="rounded-xl overflow-hidden bg-card border border-border">
                     <div className="h-36 md:h-52 bg-gradient-to-r from-muted via-muted/50 to-muted animate-shimmer relative overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#120b24]/10 to-transparent animate-shimmer" />
                     </div>
                     <div className="p-4 space-y-2.5">
                       <div className="h-4 bg-gradient-to-r from-muted to-muted/50 rounded w-3/4 animate-shimmer" />
@@ -1413,7 +1413,7 @@ export default function Home({
                       )}
                       <button
                         className={`absolute bottom-2 right-2 rounded-full p-2 shadow-lg transition-all duration-300 active:scale-90 hover:scale-110 ${
-                          isSaved ? "bg-primary text-primary-foreground scale-110" : "bg-white/90 hover:bg-white text-primary backdrop-blur-sm"
+                          isSaved ? "bg-primary text-primary-foreground scale-110" : "bg-white/90 hover:bg-[#17102a] text-primary backdrop-blur-sm"
                         }`}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1682,7 +1682,7 @@ export default function Home({
             className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
             onClick={() => setPublishOpen(false)}
           >
-            <Card className="w-full max-w-4xl max-h-[94vh] overflow-y-auto p-4 sm:p-7 relative border-violet-200 shadow-2xl dark:border-violet-900" onClick={(e) => e.stopPropagation()}>
+            <Card className="w-full max-w-4xl max-h-[94vh] overflow-y-auto p-4 sm:p-7 relative border-violet-500/30 shadow-2xl dark:border-violet-900" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-6 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 p-4 text-white shadow-lg">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center shadow-lg shadow-purple-500/20">
@@ -1702,7 +1702,7 @@ export default function Home({
                   <div className="flex items-start gap-3">
                     <span className="text-2xl">⚠️</span>
                     <div>
-                      <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">{limitMessage}</p>
+                      <p className="text-sm font-semibold text-amber-300 dark:text-amber-200">{limitMessage}</p>
                       {!hasPaid && (
                         <Button
                           size="sm"
@@ -1718,7 +1718,7 @@ export default function Home({
               ) : (
                 <>
                   {/* Info limite */}
-                  <div className="flex items-center justify-between text-xs mb-5 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 border border-purple-200/50 dark:border-purple-800/30 rounded-xl px-4 py-3">
+                  <div className="flex items-center justify-between text-xs mb-5 bg-gradient-to-r from-purple-950/60 to-pink-950/40 dark:from-purple-950/20 dark:to-pink-950/20 border border-purple-500/30/50 dark:border-purple-800/30 rounded-xl px-4 py-3">
                     <span className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-purple-500" />
                       Annunci oggi: <strong className="text-foreground">{adsPostedToday}/{dailyLimit}</strong>
@@ -1729,10 +1729,10 @@ export default function Home({
                   </div>
 
                   {/* UPLOAD FOTO */}
-                  <div className="mb-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-pink-50 p-4 dark:border-violet-900 dark:from-violet-950/30 dark:to-pink-950/20">
+                  <div className="mb-6 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/60 to-pink-950/40 p-4 dark:border-violet-900 dark:from-violet-950/30 dark:to-pink-950/20">
                     <div className="mb-3 flex items-center justify-between gap-3">
                       <div><Label className="block text-base font-bold">1. Scegli la foto principale</Label><p className="text-xs text-muted-foreground">Ogni nuovo annuncio parte con una foto. Dopo la pubblicazione puoi sponsorizzarlo e aggiungerne fino a 5.</p></div>
-                      <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-violet-700 shadow-sm dark:bg-background">{photoPreviewUrls.length}/{maxPhotos}</span>
+                      <span className="rounded-full bg-[#17102a] px-3 py-1 text-xs font-bold text-violet-300 shadow-sm dark:bg-background">{photoPreviewUrls.length}/{maxPhotos}</span>
                     </div>
                     <input
                       ref={fileInputRef}
@@ -1881,7 +1881,7 @@ export default function Home({
                         }`}
                       >
                         <span
-                          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
+                          className={`inline-block h-5 w-5 transform rounded-full bg-[#17102a] shadow-sm transition-transform ${
                             publishForm.calls_only ? "translate-x-[22px]" : "translate-x-[2px]"
                           }`}
                         />
@@ -1988,7 +1988,7 @@ export default function Home({
                                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold border-2 transition-all duration-200 ${
                                   selected
                                     ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white border-purple-600 shadow-lg shadow-purple-600/30 scale-105"
-                                    : "bg-background text-muted-foreground border-border hover:border-purple-400 hover:text-purple-600 hover:bg-purple-50/50"
+                                    : "bg-background text-muted-foreground border-border hover:border-purple-400 hover:text-purple-300 hover:bg-purple-500/10/50"
                                 }`}
                               >
                                 {selected && <span className="mr-1">✓ </span>}
@@ -2077,7 +2077,7 @@ export default function Home({
               </div>
               <h2 className="text-2xl font-bold font-poppins mb-1">Annuncio pubblicato!</h2>
               <p className="text-muted-foreground text-sm mb-1">&quot;{successModal.title}&quot;</p>
-              <div className="inline-flex items-center gap-1.5 bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 text-xs px-3 py-1.5 rounded-full mb-6">
+              <div className="inline-flex items-center gap-1.5 bg-purple-500/10 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 text-xs px-3 py-1.5 rounded-full mb-6">
                 <Sparkles className="w-3 h-3" />
                 {successModal.vetrina ? "Vetrina programmata con successo" : "Ora visibile a tutti gli utenti"}
               </div>

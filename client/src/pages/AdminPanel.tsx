@@ -709,9 +709,9 @@ export default function AdminPanel() {
                     </div>
                   </div>
                 </Card>
-                <Card className="rounded-2xl border-purple-200/60 bg-gradient-to-br from-purple-50 to-background p-6 shadow-sm dark:border-purple-900/50 dark:from-purple-950/30">
+                <Card className="rounded-2xl border-purple-500/30/60 bg-gradient-to-br from-purple-950/60 to-background p-6 shadow-sm dark:border-purple-900/50 dark:from-purple-950/30">
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg"><Eye className="w-6 h-6 text-purple-600" /></div>
+                    <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg"><Eye className="w-6 h-6 text-purple-300" /></div>
                     <div>
                       <p className="text-sm text-muted-foreground">Annunci attivi</p>
                       <p className="text-2xl font-bold">{stats.activeAds}</p>
@@ -729,7 +729,7 @@ export default function AdminPanel() {
                 </Card>
                 <Card className="p-6">
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-lg"><Flag className="w-6 h-6 text-red-600" /></div>
+                    <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-lg"><Flag className="w-6 h-6 text-red-400" /></div>
                     <div>
                       <p className="text-sm text-muted-foreground">Segnalazioni pending</p>
                       <p className="text-2xl font-bold">{stats.pendingReports}</p>

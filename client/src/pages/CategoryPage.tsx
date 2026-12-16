@@ -171,28 +171,28 @@ export default function CategoryPage() {
     };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-background to-pink-50/60 text-foreground">
+    <div className="min-h-screen bg-gradient-to-b from-violet-950/60 via-background to-pink-950/40/60 text-foreground">
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-5 text-sm font-semibold">
-        <a href="/" onClick={spaLink("/")} className="font-poppins text-base font-bold text-violet-700">
+        <a href="/" onClick={spaLink("/")} className="font-poppins text-base font-bold text-violet-300">
           Incontri di Bakeka
         </a>
         <nav className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground" aria-label="Principale">
-          <a href="/" onClick={spaLink("/")} className="hover:text-violet-700">Annunci</a>
-          <a href="/blog/" onClick={spaLink("/blog")} className="hover:text-violet-700">Blog</a>
-          <a href="/bacheca-incontri/" className="hover:text-violet-700">Come funziona</a>
-          <a href="/pubblica-annuncio/" className="hover:text-violet-700">Pubblica</a>
+          <a href="/" onClick={spaLink("/")} className="hover:text-violet-300">Annunci</a>
+          <a href="/blog/" onClick={spaLink("/blog")} className="hover:text-violet-300">Blog</a>
+          <a href="/bacheca-incontri/" className="hover:text-violet-300">Come funziona</a>
+          <a href="/pubblica-annuncio/" className="hover:text-violet-300">Pubblica</a>
         </nav>
       </header>
 
       <main className="mx-auto w-full max-w-5xl px-4 pb-16">
         <nav aria-label="Percorso" className="mb-4 text-xs text-muted-foreground">
-          <a href="/" onClick={spaLink("/")} className="hover:text-violet-700">Home</a>
+          <a href="/" onClick={spaLink("/")} className="hover:text-violet-300">Home</a>
           {" · "}
           <span aria-current="page">{category?.name ?? "Categoria"}</span>
         </nav>
 
         {!category ? (
-          <section className="rounded-3xl border border-violet-100 bg-white p-6 shadow-sm md:p-10">
+          <section className="rounded-3xl border border-violet-500/20 bg-[#17102a] p-6 shadow-sm md:p-10">
             <h1 className="font-poppins text-3xl font-bold">Categoria non disponibile</h1>
             <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
               La categoria che cerchi non esiste. Puoi partire dagli annunci
@@ -203,15 +203,15 @@ export default function CategoryPage() {
               <a href="/" onClick={spaLink("/")} className="rounded-full bg-gradient-to-r from-violet-600 to-pink-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90">
                 Vedi gli annunci attivi
               </a>
-              <a href="/?action=publish" onClick={spaLink("/?action=publish")} className="rounded-full border border-violet-200 bg-white px-5 py-2.5 text-sm font-bold text-violet-700 hover:border-violet-400">
+              <a href="/?action=publish" onClick={spaLink("/?action=publish")} className="rounded-full border border-violet-500/30 bg-[#17102a] px-5 py-2.5 text-sm font-bold text-violet-300 hover:border-violet-400">
                 Pubblica gratis
               </a>
             </div>
           </section>
         ) : (
           <>
-            <section className="rounded-3xl border border-violet-100 bg-white/80 p-6 shadow-sm md:p-10">
-              <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-violet-700">
+            <section className="rounded-3xl border border-violet-500/20 bg-[#17102a]/90 p-6 shadow-sm md:p-10">
+              <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-violet-300">
                 Categoria · solo maggiorenni
               </p>
               <h1 className="font-poppins text-3xl font-bold leading-tight md:text-5xl">
@@ -247,7 +247,7 @@ export default function CategoryPage() {
                 <a
                   href="/blog/incontri-sicuri-italia/"
                   onClick={spaLink("/blog/incontri-sicuri-italia")}
-                  className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-5 py-2.5 text-sm font-bold text-violet-700 hover:border-violet-400"
+                  className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-[#17102a] px-5 py-2.5 text-sm font-bold text-violet-300 hover:border-violet-400"
                 >
                   <ShieldCheck className="h-4 w-4" /> Guida alla sicurezza
                 </a>
@@ -261,7 +261,7 @@ export default function CategoryPage() {
             )}
 
             {state.status === "error" && (
-              <section className="mt-8 rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-sm">
+              <section className="mt-8 rounded-3xl border border-pink-500/20 bg-[#17102a] p-6 text-center shadow-sm">
                 <h2 className="font-poppins text-xl font-bold">
                   Annunci momentaneamente non disponibili
                 </h2>
@@ -281,7 +281,7 @@ export default function CategoryPage() {
             )}
 
             {state.status === "ready" && count === 0 && (
-              <section className="mt-8 rounded-3xl border border-violet-100 bg-white p-6 shadow-sm md:p-8">
+              <section className="mt-8 rounded-3xl border border-violet-500/20 bg-[#17102a] p-6 shadow-sm md:p-8">
                 <h2 className="font-poppins text-2xl font-bold">
                   Ancora nessun annuncio attivo in {category.name}
                 </h2>
@@ -302,7 +302,7 @@ export default function CategoryPage() {
                 </a>
                 {activeCategories.length > 0 && (
                   <div className="mt-8">
-                    <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-violet-700">
+                    <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-violet-300">
                       Categorie con annunci attivi
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -311,7 +311,7 @@ export default function CategoryPage() {
                           key={item.id}
                           href={`/categoria/${item.id}/`}
                           onClick={spaLink(`/categoria/${item.id}`)}
-                          className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-sm font-semibold text-violet-800 hover:border-violet-400"
+                          className="rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-200 hover:border-violet-400"
                         >
                           {item.name} · {item.count}
                         </a>
@@ -336,7 +336,7 @@ export default function CategoryPage() {
                           <a
                             href={adPath(ad)}
                             onClick={spaLink(adPath(ad).replace(/\/$/, ""))}
-                            className="group block h-full overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+                            className="group block h-full overflow-hidden rounded-3xl border border-violet-500/20 bg-[#17102a] shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                           >
                             {image && (
                               <img
@@ -347,11 +347,11 @@ export default function CategoryPage() {
                               />
                             )}
                             <div className="p-5">
-                              <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-pink-600">
+                              <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-pink-300">
                                 <MapPin className="h-3.5 w-3.5" /> {ad.city}
                                 {ad.is_verified ? " · Verificato" : ""}
                               </p>
-                              <h3 className="mt-2 font-poppins text-lg font-bold leading-snug group-hover:text-violet-700">
+                              <h3 className="mt-2 font-poppins text-lg font-bold leading-snug group-hover:text-violet-300">
                                 {ad.title}
                               </h3>
                               {ad.description && (
@@ -359,7 +359,7 @@ export default function CategoryPage() {
                                   {ad.description}
                                 </p>
                               )}
-                              <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-violet-700">
+                              <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-violet-300">
                                 Apri la scheda <ArrowRight className="h-4 w-4" />
                               </span>
                             </div>
@@ -381,7 +381,7 @@ export default function CategoryPage() {
                           key={slug}
                           href={`/incontri/${slug}/`}
                           onClick={spaLink(`/incontri/${slug}`)}
-                          className="rounded-full border border-violet-200 bg-white px-3 py-1.5 text-sm font-semibold text-violet-800 hover:border-violet-400"
+                          className="rounded-full border border-violet-500/30 bg-[#17102a] px-3 py-1.5 text-sm font-semibold text-violet-200 hover:border-violet-400"
                         >
                           {entry.name} · {entry.count}
                         </a>
@@ -392,7 +392,7 @@ export default function CategoryPage() {
               </>
             ) : null}
 
-            <section className="mt-10 rounded-3xl border border-pink-100 bg-white/80 p-6 shadow-sm md:p-8">
+            <section className="mt-10 rounded-3xl border border-pink-500/20 bg-[#17102a]/90 p-6 shadow-sm md:p-8">
               <h2 className="font-poppins text-xl font-bold">
                 Contenuti pubblicati dagli utenti
               </h2>
@@ -404,13 +404,13 @@ export default function CategoryPage() {
                 visibilità temporanea.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
-                <a href="/blog/riconoscere-annunci-sospetti/" onClick={spaLink("/blog/riconoscere-annunci-sospetti")} className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-800 hover:bg-violet-100">
+                <a href="/blog/riconoscere-annunci-sospetti/" onClick={spaLink("/blog/riconoscere-annunci-sospetti")} className="rounded-full bg-violet-500/10 px-3 py-1.5 text-violet-200 hover:bg-violet-500/15">
                   Riconoscere un annuncio sospetto
                 </a>
-                <a href="/blog/privacy-messaggi-contatti/" onClick={spaLink("/blog/privacy-messaggi-contatti")} className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-800 hover:bg-violet-100">
+                <a href="/blog/privacy-messaggi-contatti/" onClick={spaLink("/blog/privacy-messaggi-contatti")} className="rounded-full bg-violet-500/10 px-3 py-1.5 text-violet-200 hover:bg-violet-500/15">
                   Privacy nei messaggi
                 </a>
-                <a href="/blog/premium-vs-gratuito/" onClick={spaLink("/blog/premium-vs-gratuito")} className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-800 hover:bg-violet-100">
+                <a href="/blog/premium-vs-gratuito/" onClick={spaLink("/blog/premium-vs-gratuito")} className="rounded-full bg-violet-500/10 px-3 py-1.5 text-violet-200 hover:bg-violet-500/15">
                   Gratuito, Premium e Vetrina
                 </a>
               </div>

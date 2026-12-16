@@ -151,28 +151,28 @@ export default function CityPage() {
     };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-background to-pink-50/60 text-foreground">
+    <div className="min-h-screen bg-gradient-to-b from-violet-950/60 via-background to-pink-950/40/60 text-foreground">
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-5 text-sm font-semibold">
-        <a href="/" onClick={spaLink("/")} className="font-poppins text-base font-bold text-violet-700">
+        <a href="/" onClick={spaLink("/")} className="font-poppins text-base font-bold text-violet-300">
           Incontri di Bakeka
         </a>
         <nav className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground" aria-label="Principale">
-          <a href="/" onClick={spaLink("/")} className="hover:text-violet-700">Annunci</a>
-          <a href="/blog/" onClick={spaLink("/blog")} className="hover:text-violet-700">Blog</a>
-          <a href="/bacheca-incontri/" className="hover:text-violet-700">Come funziona</a>
-          <a href="/pubblica-annuncio/" className="hover:text-violet-700">Pubblica</a>
+          <a href="/" onClick={spaLink("/")} className="hover:text-violet-300">Annunci</a>
+          <a href="/blog/" onClick={spaLink("/blog")} className="hover:text-violet-300">Blog</a>
+          <a href="/bacheca-incontri/" className="hover:text-violet-300">Come funziona</a>
+          <a href="/pubblica-annuncio/" className="hover:text-violet-300">Pubblica</a>
         </nav>
       </header>
 
       <main className="mx-auto w-full max-w-5xl px-4 pb-16">
         <nav aria-label="Percorso" className="mb-4 text-xs text-muted-foreground">
-          <a href="/" onClick={spaLink("/")} className="hover:text-violet-700">Home</a>
+          <a href="/" onClick={spaLink("/")} className="hover:text-violet-300">Home</a>
           {" · "}
           <span aria-current="page">Incontri a {cityName}</span>
         </nav>
 
-        <section className="rounded-3xl border border-violet-100 bg-white/80 p-6 shadow-sm md:p-10">
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-violet-700">
+        <section className="rounded-3xl border border-violet-500/20 bg-[#17102a]/90 p-6 shadow-sm md:p-10">
+          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-violet-300">
             <MapPin className="h-3.5 w-3.5" /> {cityName} · solo maggiorenni
           </p>
           <h1 className="font-poppins text-3xl font-bold leading-tight md:text-5xl">
@@ -210,7 +210,7 @@ export default function CityPage() {
             <a
               href="/blog/incontri-sicuri-italia/"
               onClick={spaLink("/blog/incontri-sicuri-italia")}
-              className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-5 py-2.5 text-sm font-bold text-violet-700 hover:border-violet-400"
+              className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-[#17102a] px-5 py-2.5 text-sm font-bold text-violet-300 hover:border-violet-400"
             >
               <ShieldCheck className="h-4 w-4" /> Guida alla sicurezza
             </a>
@@ -224,7 +224,7 @@ export default function CityPage() {
         )}
 
         {state.status === "error" && (
-          <section className="mt-8 rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-sm">
+          <section className="mt-8 rounded-3xl border border-pink-500/20 bg-[#17102a] p-6 text-center shadow-sm">
             <h2 className="font-poppins text-xl font-bold">
               Annunci momentaneamente non disponibili
             </h2>
@@ -244,7 +244,7 @@ export default function CityPage() {
         )}
 
         {state.status === "ready" && count === 0 && (
-          <section className="mt-8 rounded-3xl border border-violet-100 bg-white p-6 shadow-sm md:p-8">
+          <section className="mt-8 rounded-3xl border border-violet-500/20 bg-[#17102a] p-6 shadow-sm md:p-8">
             <h2 className="font-poppins text-2xl font-bold">
               Ancora nessun annuncio attivo a {cityName}
             </h2>
@@ -265,7 +265,7 @@ export default function CityPage() {
             </a>
             {otherCities.length > 0 && (
               <div className="mt-8">
-                <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-violet-700">
+                <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-violet-300">
                   Città con annunci attivi
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -274,7 +274,7 @@ export default function CityPage() {
                       key={slug}
                       href={`/incontri/${slug}/`}
                       onClick={spaLink(`/incontri/${slug}`)}
-                      className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-sm font-semibold text-violet-800 hover:border-violet-400"
+                      className="rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-200 hover:border-violet-400"
                     >
                       {entry.name} · {entry.count}
                     </a>
@@ -299,7 +299,7 @@ export default function CityPage() {
                       <a
                         href={adPath(ad)}
                         onClick={spaLink(adPath(ad).replace(/\/$/, ""))}
-                        className="group block h-full overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+                        className="group block h-full overflow-hidden rounded-3xl border border-violet-500/20 bg-[#17102a] shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                       >
                         {image && (
                           <img
@@ -310,11 +310,11 @@ export default function CityPage() {
                           />
                         )}
                         <div className="p-5">
-                          <p className="text-xs font-bold uppercase tracking-wide text-pink-600">
+                          <p className="text-xs font-bold uppercase tracking-wide text-pink-300">
                             {categoryName(ad.category)}
                             {ad.is_verified ? " · Verificato" : ""}
                           </p>
-                          <h3 className="mt-2 font-poppins text-lg font-bold leading-snug group-hover:text-violet-700">
+                          <h3 className="mt-2 font-poppins text-lg font-bold leading-snug group-hover:text-violet-300">
                             {ad.title}
                           </h3>
                           {ad.description && (
@@ -322,7 +322,7 @@ export default function CityPage() {
                               {ad.description}
                             </p>
                           )}
-                          <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-violet-700">
+                          <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-violet-300">
                             Apri la scheda <ArrowRight className="h-4 w-4" />
                           </span>
                         </div>
@@ -344,7 +344,7 @@ export default function CityPage() {
                       key={id}
                       href={`/categoria/${id}/`}
                       onClick={spaLink(`/categoria/${id}`)}
-                      className="rounded-full border border-violet-200 bg-white px-3 py-1.5 text-sm font-semibold text-violet-800 hover:border-violet-400"
+                      className="rounded-full border border-violet-500/30 bg-[#17102a] px-3 py-1.5 text-sm font-semibold text-violet-200 hover:border-violet-400"
                     >
                       {categoryName(id)} · {categoryCount}
                     </a>
@@ -355,7 +355,7 @@ export default function CityPage() {
           </>
         ) : null}
 
-        <section className="mt-10 rounded-3xl border border-pink-100 bg-white/80 p-6 shadow-sm md:p-8">
+        <section className="mt-10 rounded-3xl border border-pink-500/20 bg-[#17102a]/90 p-6 shadow-sm md:p-8">
           <h2 className="font-poppins text-xl font-bold">
             Prima di contattare qualcuno a {cityName}
           </h2>
@@ -366,13 +366,13 @@ export default function CityPage() {
             maggiore visibilità temporanea, non una garanzia sull'autore.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
-            <a href="/blog/incontri-sicuri-italia/" onClick={spaLink("/blog/incontri-sicuri-italia")} className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-800 hover:bg-violet-100">
+            <a href="/blog/incontri-sicuri-italia/" onClick={spaLink("/blog/incontri-sicuri-italia")} className="rounded-full bg-violet-500/10 px-3 py-1.5 text-violet-200 hover:bg-violet-500/15">
               Incontri più sicuri
             </a>
-            <a href="/blog/riconoscere-annunci-sospetti/" onClick={spaLink("/blog/riconoscere-annunci-sospetti")} className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-800 hover:bg-violet-100">
+            <a href="/blog/riconoscere-annunci-sospetti/" onClick={spaLink("/blog/riconoscere-annunci-sospetti")} className="rounded-full bg-violet-500/10 px-3 py-1.5 text-violet-200 hover:bg-violet-500/15">
               Riconoscere un annuncio sospetto
             </a>
-            <a href="/blog/come-funziona-incontri-di-bakeka/" onClick={spaLink("/blog/come-funziona-incontri-di-bakeka")} className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-800 hover:bg-violet-100">
+            <a href="/blog/come-funziona-incontri-di-bakeka/" onClick={spaLink("/blog/come-funziona-incontri-di-bakeka")} className="rounded-full bg-violet-500/10 px-3 py-1.5 text-violet-200 hover:bg-violet-500/15">
               Come funziona la piattaforma
             </a>
           </div>
