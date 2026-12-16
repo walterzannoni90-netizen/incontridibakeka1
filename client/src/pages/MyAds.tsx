@@ -52,9 +52,9 @@ interface Ad {
 }
 
 const BOOST_OPTIONS = [
-  { days: 1, credits: 10, label: "Vetrina 1g", icon: Store, desc: "1 giorno in evidenza", color: "from-violet-500 to-purple-600" },
-  { days: 3, credits: 30, label: "Vetrina 3g", icon: Store, desc: "3 giorni in evidenza", color: "from-purple-500 to-pink-600" },
-  { days: 7, credits: 70, label: "Vetrina 7g", icon: Store, desc: "1 settimana in evidenza", color: "from-pink-500 to-rose-600" },
+  { days: 1, credits: 10, label: "Vetrina 1g", icon: Store, desc: "1 giorno in evidenza", color: "from-rose-500 to-red-600" },
+  { days: 3, credits: 30, label: "Vetrina 3g", icon: Store, desc: "3 giorni in evidenza", color: "from-red-500 to-fuchsia-600" },
+  { days: 7, credits: 70, label: "Vetrina 7g", icon: Store, desc: "1 settimana in evidenza", color: "from-fuchsia-500 to-rose-600" },
   { days: 30, credits: 150, label: "Premium 30g", icon: Crown, desc: "5 foto + badge per 30 giorni", color: "from-amber-500 to-orange-600" },
 ];
 
@@ -290,7 +290,7 @@ export default function MyAds() {
               const boostActive = ad.boosted_until && new Date(ad.boosted_until).getTime() > Date.now();
               const isBoosted = !!boostActive;
               return (
-                <Card key={ad.id} className="group overflow-hidden rounded-2xl border-border/70 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-950/10">
+                <Card key={ad.id} className="group overflow-hidden rounded-2xl border-border/70 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-950/10">
                   <div className="relative aspect-video bg-muted">
                     {ad.image ? (
                       <img src={ad.image} alt={ad.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -300,7 +300,7 @@ export default function MyAds() {
                       </div>
                     )}
                     {boostActive && ad.is_premium && <Badge className="absolute top-2 left-2 bg-yellow-500"><Crown className="w-3 h-3 mr-1" />Premium</Badge>}
-                    {boostActive && ad.is_sponsored && <Badge className="absolute top-2 right-2 bg-purple-500"><Zap className="w-3 h-3 mr-1" />In Vetrina</Badge>}
+                    {boostActive && ad.is_sponsored && <Badge className="absolute top-2 right-2 bg-red-500"><Zap className="w-3 h-3 mr-1" />In Vetrina</Badge>}
                     {!isBoosted && (
                       <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                         <Badge className="bg-gray-800/80 text-white text-xs px-3 py-1.5">
@@ -342,8 +342,8 @@ export default function MyAds() {
                     {/* RICCA SEZIONE PROMOZIONE */}
                     <div className="border-t pt-3 mt-2">
                       <div className="flex items-center gap-1.5 mb-2">
-                        <Rocket className="w-3.5 h-3.5 text-purple-500" />
-                        <p className="text-xs font-bold text-purple-300 dark:text-purple-400">
+                        <Rocket className="w-3.5 h-3.5 text-red-500" />
+                        <p className="text-xs font-bold text-red-300 dark:text-red-400">
                           {isBoosted ? "Prolunga promozione:" : "Promuovi annuncio:"}
                         </p>
                       </div>
@@ -360,14 +360,14 @@ export default function MyAds() {
                               disabled={!!busyBoost || !canAfford}
                               className={`relative group rounded-xl p-2.5 text-left transition-all duration-300 border ${
                                 canAfford
-                                  ? "bg-gradient-to-br from-purple-950/60 to-pink-950/40 dark:from-purple-950/40 dark:to-pink-950/40 border-purple-500/30 dark:border-purple-800 hover:shadow-lg hover:shadow-purple-500/10 hover:-translate-y-0.5"
+                                  ? "bg-gradient-to-br from-red-950/60 to-fuchsia-950/40 dark:from-red-950/40 dark:to-fuchsia-950/40 border-red-500/30 dark:border-red-800 hover:shadow-lg hover:shadow-red-500/10 hover:-translate-y-0.5"
                                   : "bg-muted/30 border-border opacity-60"
                               } ${isBusy ? "pointer-events-none" : "cursor-pointer"}`}
                             >
                               {isBusy && (
                                 <div className="absolute inset-0 rounded-xl bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center z-10">
                                   <div className="w-full max-w-[80%] bg-muted rounded-full h-1.5 mb-2 overflow-hidden">
-                                    <div className="h-full bg-gradient-to-r from-purple-500 to-pink-500 animate-boost-progress rounded-full" />
+                                    <div className="h-full bg-gradient-to-r from-red-500 to-fuchsia-500 animate-boost-progress rounded-full" />
                                   </div>
                                   <span className="text-[10px] font-medium text-foreground">{boostStep || "Elaborazione..."}</span>
                                 </div>
@@ -376,10 +376,10 @@ export default function MyAds() {
                                 <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
                                   opt.label.includes("Premium")
                                     ? "bg-amber-100 dark:bg-amber-900/40"
-                                    : "bg-purple-100 dark:bg-purple-900/40"
+                                    : "bg-red-100 dark:bg-red-900/40"
                                 }`}>
                                   <Icon className={`w-3.5 h-3.5 ${
-                                    opt.label.includes("Premium") ? "text-amber-600" : "text-purple-300"
+                                    opt.label.includes("Premium") ? "text-amber-600" : "text-red-300"
                                   }`} />
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -412,7 +412,7 @@ export default function MyAds() {
                               style={{
                                 left: `${Math.random() * 100}%`,
                                 top: "-5%",
-                                background: ["#8b5cf6","#f59e0b","#06b6d4","#ec4899","#22c55e","#ef4444"][i % 6],
+                                background: ["#e11d48","#f59e0b","#b8860b","#ec4899","#22c55e","#ef4444"][i % 6],
                                 animationDelay: `${Math.random() * 0.8}s`,
                                 animationDuration: `${2 + Math.random() * 2}s`,
                                 transform: `rotate(${Math.random() * 360}deg)`,

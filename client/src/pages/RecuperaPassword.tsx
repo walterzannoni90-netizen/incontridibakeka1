@@ -72,17 +72,17 @@ export default function RecuperaPassword() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0a0618] p-4 text-[#f5f0ff]">
-      <Card className="w-full max-w-md border-violet-500/30 bg-[#17102a] p-6 text-[#f5f0ff] shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center bg-[#050303] p-4 text-[#fff8f0]">
+      <Card className="w-full max-w-md border-rose-500/30 bg-[#171010] p-6 text-[#fff8f0] shadow-2xl">
         <h1 className="mb-2 text-2xl font-bold">Imposta una nuova password</h1>
 
         {stato === "verifica" && (
-          <p className="text-violet-200">Verifica del link in corso…</p>
+          <p className="text-rose-200">Verifica del link in corso…</p>
         )}
 
         {stato === "non-valido" && (
           <div className="space-y-4">
-            <p className="text-violet-200">
+            <p className="text-rose-200">
               Questo link non è valido o è scaduto. Torna alla home, premi
               «Accedi» e poi «Password dimenticata?» per ricevere un nuovo
               link via email.
@@ -95,7 +95,7 @@ export default function RecuperaPassword() {
 
         {stato === "pronto" && (
           <div className="space-y-4">
-            <p className="text-violet-200">
+            <p className="text-rose-200">
               Scegli la nuova password per il tuo account (almeno 8 caratteri).
             </p>
             <Input

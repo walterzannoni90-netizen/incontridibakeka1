@@ -18,8 +18,8 @@ export default function NotFound() {
   }, [currentPath]);
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-purple-950/60 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <Card className="w-full max-w-lg mx-4 shadow-xl border-0 bg-[#17102a]/90 dark:bg-card/80 backdrop-blur-sm">
+    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-red-950/60 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <Card className="w-full max-w-lg mx-4 shadow-xl border-0 bg-[#171010]/90 dark:bg-card/80 backdrop-blur-sm">
         <CardContent className="pt-8 pb-8 text-center">
           <div className="flex justify-center mb-6">
             <div className="relative">
