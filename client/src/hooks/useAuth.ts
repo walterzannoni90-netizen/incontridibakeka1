@@ -122,10 +122,16 @@ export function useAuth() {
 
   const requestPasswordReset = useCallback(async (email: string) => {
     if (!supabase) throw new Error("Servizio non disponibile, riprova più tardi.");
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/recupera-password`,
+    const origin = window.location.hostname.endsWith("incontridibakeka.com")
+      ? "https://incontridibakeka.com"
+      : window.location.origin;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${origin}/recupera-password`,
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("[auth] resetPasswordForEmail error:", error);
+      throw new Error(error.message);
+    }
   }, []);
 
   const updatePassword = useCallback(async (password: string) => {
