@@ -44,74 +44,74 @@
 }
 
 :root {
-  --primary: #a78bfa;  /* Lighter purple for dark mode */
-  --primary-foreground: #1e1b4b;
-  --sidebar-primary: #9f7aea;
-  --sidebar-primary-foreground: #1e1b4b;
+  --primary: #fb7185;  /* Lighter purple for dark mode */
+  --primary-foreground: #2a0a12;
+  --sidebar-primary: #e11d48;
+  --sidebar-primary-foreground: #2a0a12;
   --accent: #fbbf24;  /* Lighter amber */
-  --accent-foreground: #1e1b4b;
-  --secondary: #22d3ee;  /* Lighter cyan */
-  --secondary-foreground: #1e1b4b;
-  --background: #0a0618;
-  --foreground: #f5f0ff;
-  --card: #17102a;
-  --card-foreground: #f5f0ff;
-  --popover: #17102a;
-  --popover-foreground: #f5f0ff;
-  --muted: #241a42;
-  --muted-foreground: #c4b5e3;
+  --accent-foreground: #2a0a12;
+  --secondary: #d4af37;  /* Lighter cyan */
+  --secondary-foreground: #2a0a12;
+  --background: #050303;
+  --foreground: #fff8f0;
+  --card: #171010;
+  --card-foreground: #fff8f0;
+  --popover: #171010;
+  --popover-foreground: #fff8f0;
+  --muted: #2b171c;
+  --muted-foreground: #e0c8bd;
   --destructive: #f87171;
   --destructive-foreground: #0f172a;
-  --border: #34265c;
-  --input: #1d1436;
-  --ring: #a78bfa;
-  --chart-1: #a78bfa;
-  --chart-2: #22d3ee;
+  --border: #45262b;
+  --input: #201114;
+  --ring: #fb7185;
+  --chart-1: #fb7185;
+  --chart-2: #d4af37;
   --chart-3: #fbbf24;
-  --chart-4: #f472b6;
-  --chart-5: #818cf8;
-  --sidebar: #120b24;
-  --sidebar-foreground: #f5f0ff;
-  --sidebar-accent: #241a42;
-  --sidebar-accent-foreground: #f5f0ff;
-  --sidebar-border: #34265c;
-  --sidebar-ring: #a78bfa;
+  --chart-4: #e879f9;
+  --chart-5: #f59e0b;
+  --sidebar: #0d0608;
+  --sidebar-foreground: #fff8f0;
+  --sidebar-accent: #2b171c;
+  --sidebar-accent-foreground: #fff8f0;
+  --sidebar-border: #45262b;
+  --sidebar-ring: #fb7185;
 }
 
 
 .dark {
-  --primary: #a78bfa;  /* Lighter purple for dark mode */
-  --primary-foreground: #1e1b4b;
-  --sidebar-primary: #9f7aea;
-  --sidebar-primary-foreground: #1e1b4b;
+  --primary: #fb7185;  /* Lighter purple for dark mode */
+  --primary-foreground: #2a0a12;
+  --sidebar-primary: #e11d48;
+  --sidebar-primary-foreground: #2a0a12;
   --accent: #fbbf24;  /* Lighter amber */
-  --accent-foreground: #1e1b4b;
-  --secondary: #22d3ee;  /* Lighter cyan */
-  --secondary-foreground: #1e1b4b;
-  --background: #0a0618;
-  --foreground: #f5f0ff;
-  --card: #17102a;
-  --card-foreground: #f5f0ff;
-  --popover: #17102a;
-  --popover-foreground: #f5f0ff;
-  --muted: #241a42;
-  --muted-foreground: #c4b5e3;
+  --accent-foreground: #2a0a12;
+  --secondary: #d4af37;  /* Lighter cyan */
+  --secondary-foreground: #2a0a12;
+  --background: #050303;
+  --foreground: #fff8f0;
+  --card: #171010;
+  --card-foreground: #fff8f0;
+  --popover: #171010;
+  --popover-foreground: #fff8f0;
+  --muted: #2b171c;
+  --muted-foreground: #e0c8bd;
   --destructive: #f87171;
   --destructive-foreground: #0f172a;
-  --border: #34265c;
-  --input: #1d1436;
-  --ring: #a78bfa;
-  --chart-1: #a78bfa;
-  --chart-2: #22d3ee;
+  --border: #45262b;
+  --input: #201114;
+  --ring: #fb7185;
+  --chart-1: #fb7185;
+  --chart-2: #d4af37;
   --chart-3: #fbbf24;
-  --chart-4: #f472b6;
-  --chart-5: #818cf8;
-  --sidebar: #120b24;
-  --sidebar-foreground: #f5f0ff;
-  --sidebar-accent: #241a42;
-  --sidebar-accent-foreground: #f5f0ff;
-  --sidebar-border: #34265c;
-  --sidebar-ring: #a78bfa;
+  --chart-4: #e879f9;
+  --chart-5: #f59e0b;
+  --sidebar: #0d0608;
+  --sidebar-foreground: #fff8f0;
+  --sidebar-accent: #2b171c;
+  --sidebar-accent-foreground: #fff8f0;
+  --sidebar-border: #45262b;
+  --sidebar-ring: #fb7185;
 }
 
 /* ===== ANIMAZIONI GLOBALI ===== */
@@ -177,7 +177,7 @@
 
 @layer components {
   .font-poppins {
-    font-family: "Poppins", sans-serif;
+    font-family: "Archivo", "Inter", sans-serif;
   }
 
   /**
@@ -220,4 +220,29 @@
       max-width: 1280px; /* Standard content width */
     }
   }
+}
+/* ===== BAKEKA PREMIUM: nero / rosso-fucsia / oro ===== */
+body{
+  font-family:"Inter",system-ui,sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(225,29,72,.20), transparent 60%),
+    radial-gradient(700px 420px at -10% 30%, rgba(212,175,55,.10), transparent 60%),
+    #050303;
+  background-attachment:fixed;
+}
+h1,h2,h3,.font-poppins{font-family:"Archivo","Inter",sans-serif;letter-spacing:-.02em}
+h1{font-weight:900} h2{font-weight:800}
+::selection{background:#e11d48;color:#fff}
+:focus-visible{outline:2px solid #d4af37;outline-offset:2px}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#0d0608}
+::-webkit-scrollbar-thumb{background:linear-gradient(#e11d48,#d4af37);border-radius:8px}
+a,button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}
+button:not(:disabled):hover{filter:brightness(1.08)}
+button:not(:disabled):active{transform:scale(.98)}
+@keyframes bakeka-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bakeka-glow{0%,100%{box-shadow:0 18px 50px -18px rgba(225,29,72,.55)}50%{box-shadow:0 18px 60px -12px rgba(212,175,55,.45)}}
+.animate-bakeka-rise{animation:bakeka-rise .55s ease both}
+.animate-bakeka-glow{animation:bakeka-glow 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
