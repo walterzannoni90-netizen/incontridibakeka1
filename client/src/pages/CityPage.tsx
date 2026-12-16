@@ -182,7 +182,7 @@ export default function CityPage() {
             <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
               In questa pagina trovi {count}{" "}
               {count === 1 ? "annuncio personale attivo" : "annunci personali attivi"}{" "}
-              pubblicato{count === 1 ? "" : "i"} da utenti maggiorenni a {cityName}
+              {count === 1 ? "pubblicato" : "pubblicati"} da utenti maggiorenni a {cityName}
               {categoriesHere.length
                 ? `, nelle categorie ${categoriesHere.map(([id]) => categoryName(id)).join(", ")}`
                 : ""}

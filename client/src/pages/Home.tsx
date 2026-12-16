@@ -1184,6 +1184,7 @@ export default function Home({
               const destination = selected ? "/" : `/categoria/${cat.id}/`;
               return (
               <a
+                className="block h-full"
                 key={cat.id}
                 href={destination}
                 aria-label={empty ? `${cat.name}: ancora nessun annuncio, pubblica il primo` : `${cat.name}: ${count} annunci attivi`}
@@ -1194,8 +1195,8 @@ export default function Home({
                   window.setTimeout(() => document.getElementById("ads-section")?.scrollIntoView({ behavior: "smooth" }), 0);
                 }}
               >
-              <Card className={`group cursor-pointer gap-0 overflow-hidden rounded-[1.75rem] border-0 bg-card py-0 shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
-                <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500">
+              <Card className={`group h-full cursor-pointer gap-0 overflow-hidden rounded-[1.75rem] border-0 bg-card py-0 shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
+                <div className="relative aspect-[3/4] h-full w-full overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500">
                   <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <Heart className="h-12 w-12 text-white/40" />
                   </div>
@@ -1261,29 +1262,29 @@ export default function Home({
             </div>
 
             <form
-              className="mb-8 grid gap-3 rounded-[1.75rem] border border-violet-500/20 bg-violet-500/10 p-4 shadow-sm sm:grid-cols-[1.4fr_1fr_1fr] md:p-5"
+              className="mb-8 grid gap-3 rounded-[1.75rem] border border-violet-500/30 bg-[#17102a] p-4 text-[#f5f0ff] shadow-[0_18px_45px_rgba(0,0,0,0.35)] sm:grid-cols-[1.4fr_1fr_1fr] md:p-5"
               role="search"
               aria-label="Filtra gli annunci"
               onSubmit={(event) => event.preventDefault()}
             >
               <div>
-                <label htmlFor="ads-filter-search" className="mb-1 block text-xs font-semibold text-muted-foreground">Parola chiave</label>
+                <label htmlFor="ads-filter-search" className="mb-1 block text-xs font-semibold text-violet-200">Parola chiave</label>
                 <Input
                   id="ads-filter-search"
                   type="search"
                   placeholder="Cerca nel titolo o nella descrizione…"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  className="bg-background"
+                  className="border-violet-500/30 bg-[#0a0618] text-[#f5f0ff] placeholder:text-violet-300/60"
                 />
               </div>
               <div>
-                <label htmlFor="ads-filter-city" className="mb-1 block text-xs font-semibold text-muted-foreground">Città</label>
+                <label htmlFor="ads-filter-city" className="mb-1 block text-xs font-semibold text-violet-200">Città</label>
                 <select
                   id="ads-filter-city"
                   value={selectedCity ?? ""}
                   onChange={(event) => setSelectedCity(event.target.value || null)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-10 w-full rounded-md border border-violet-500/30 bg-[#0a0618] px-3 text-sm text-[#f5f0ff] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                 >
                   <option value="">Tutte le città</option>
                   {selectedCity && (cityCounts[selectedCity] ?? 0) === 0 && (
@@ -1295,12 +1296,12 @@ export default function Home({
                 </select>
               </div>
               <div>
-                <label htmlFor="ads-filter-category" className="mb-1 block text-xs font-semibold text-muted-foreground">Categoria</label>
+                <label htmlFor="ads-filter-category" className="mb-1 block text-xs font-semibold text-violet-200">Categoria</label>
                 <select
                   id="ads-filter-category"
                   value={categoryFilter ?? ""}
                   onChange={(event) => setCategoryFilter(event.target.value || null)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-10 w-full rounded-md border border-violet-500/30 bg-[#0a0618] px-3 text-sm text-[#f5f0ff] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                 >
                   <option value="">Tutte le categorie</option>
                   {sortedCategories.map((cat) => {
@@ -1446,7 +1447,7 @@ export default function Home({
                         </div>
                         <div className="flex items-center gap-1">
                           <Eye className="w-3 h-3 text-primary" />
-                          <span className="font-medium">{ad.views || 0} visite</span>
+                          <span className="font-medium">{ad.views || 0}{" "}visite</span>
                         </div>
                       </div>
                       {ad.price && (
