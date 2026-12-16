@@ -701,7 +701,7 @@ export default function Home({
       {/* 18+ DISCLAIMER */}
       {showDisclaimer && (
         <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-[#17102a] dark:bg-card rounded-2xl max-w-md w-full p-6 md:p-8 text-center shadow-2xl">
+          <div className="bg-[#171010] dark:bg-card rounded-2xl max-w-md w-full p-6 md:p-8 text-center shadow-2xl">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-destructive/10 flex items-center justify-center">
               <span className="text-3xl font-bold text-destructive">18+</span>
             </div>
@@ -734,7 +734,7 @@ export default function Home({
       )}
 
       {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#0a0618]/85 shadow-[0_8px_30px_rgba(76,29,149,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#050303]/85 shadow-[0_8px_30px_rgba(76,29,149,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/")}>
             <img src="/logo.svg" alt="Incontri di Bakeka" className="h-9 w-auto" />
@@ -753,7 +753,7 @@ export default function Home({
                 <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-gray-400" />
               </button>
               {cityDropdownOpen && (
-                <div className="absolute top-full right-0 mt-1 w-56 max-h-72 overflow-y-auto bg-[#17102a] dark:bg-gray-900 border border-white/10 dark:border-gray-700 rounded-lg shadow-lg z-50 py-1">
+                <div className="absolute top-full right-0 mt-1 w-56 max-h-72 overflow-y-auto bg-[#171010] dark:bg-gray-900 border border-white/10 dark:border-gray-700 rounded-lg shadow-lg z-50 py-1">
                   <button
                     className="w-full text-left px-3 py-2 text-sm text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800"
                     onClick={() => { setCityDropdownOpen(false); navigate("/"); }}
@@ -787,7 +787,7 @@ export default function Home({
                 <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-gray-400" />
               </button>
               {countryDropdownOpen && (
-                <div className="absolute top-full right-0 mt-1 w-48 max-h-72 overflow-y-auto bg-[#17102a] dark:bg-gray-900 border border-white/10 dark:border-gray-700 rounded-lg shadow-lg z-50 py-1">
+                <div className="absolute top-full right-0 mt-1 w-48 max-h-72 overflow-y-auto bg-[#171010] dark:bg-gray-900 border border-white/10 dark:border-gray-700 rounded-lg shadow-lg z-50 py-1">
                   {COUNTRIES.map((c) => (
                     <button
                       key={c.code}
@@ -815,7 +815,7 @@ export default function Home({
             <Input
               placeholder="Cerca annunci..."
               aria-label="Cerca annunci per parola chiave"
-              className="w-48 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 bg-[#17102a] dark:bg-gray-900"
+              className="w-48 border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 bg-[#171010] dark:bg-gray-900"
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -823,7 +823,7 @@ export default function Home({
             />
             <Button
               size="sm"
-              className="hidden lg:inline-flex gap-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:opacity-90"
+              className="hidden lg:inline-flex gap-1.5 bg-gradient-to-r from-rose-600 to-fuchsia-600 text-white hover:opacity-90"
               onClick={currentUser ? openPublish : () => setAuthModal("register")}
             >
               <Plus className="w-4 h-4" /> Pubblica annuncio
@@ -930,7 +930,7 @@ export default function Home({
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 dark:border-gray-800 bg-[#17102a] dark:bg-gray-950">
+          <div className="md:hidden border-t border-white/10 dark:border-gray-800 bg-[#171010] dark:bg-gray-950">
             <div className="container py-4 space-y-3">
                 {/* City selector mobile */}
                 <div>
@@ -946,7 +946,7 @@ export default function Home({
                     <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-400" />
                   </button>
                   {cityDropdownOpen && (
-                    <div className="mt-1 w-full max-h-48 overflow-y-auto border border-white/10 dark:border-gray-700 rounded-lg py-1 bg-[#17102a] dark:bg-gray-900">
+                    <div className="mt-1 w-full max-h-48 overflow-y-auto border border-white/10 dark:border-gray-700 rounded-lg py-1 bg-[#171010] dark:bg-gray-900">
                       <button
                         className="w-full text-left px-3 py-2 text-sm text-gray-300 dark:text-gray-200 hover:bg-white/10 dark:hover:bg-gray-800"
                         onClick={() => { setCityDropdownOpen(false); setMobileMenuOpen(false); navigate("/"); }}
@@ -983,7 +983,7 @@ export default function Home({
                     <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-400" />
                   </button>
                   {countryDropdownOpen && (
-                    <div className="mt-1 w-full max-h-48 overflow-y-auto border border-white/10 dark:border-gray-700 rounded-lg py-1 bg-[#17102a] dark:bg-gray-900">
+                    <div className="mt-1 w-full max-h-48 overflow-y-auto border border-white/10 dark:border-gray-700 rounded-lg py-1 bg-[#171010] dark:bg-gray-900">
                       {COUNTRIES.map((c) => (
                         <button
                           key={c.code}
@@ -1005,7 +1005,7 @@ export default function Home({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && runSearch()}
-                className="border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 bg-[#17102a] dark:bg-gray-900"
+                className="border-white/20 dark:border-gray-600 text-gray-300 dark:text-gray-200 bg-[#171010] dark:bg-gray-900"
               />
 
               {currentUser ? (
@@ -1116,7 +1116,7 @@ export default function Home({
 
       {/* HERO SECTION — DASHBOARD per loggati, MARKETING per visitatori */}
         <section className="relative flex min-h-[520px] items-center overflow-hidden md:min-h-[600px]">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-primary to-purple-600" />
+          <div className="absolute inset-0 bg-gradient-to-br from-red-900 via-primary to-red-600" />
           <img
             src="/images/hero-napoli.webp"
             alt=""
@@ -1124,8 +1124,8 @@ export default function Home({
             fetchPriority="high"
             className="absolute inset-0 h-full w-full scale-105 object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-950/90 via-purple-950/65 to-fuchsia-950/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-purple-950/80 via-transparent to-purple-950/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-red-950/90 via-red-950/65 to-fuchsia-950/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-red-950/80 via-transparent to-red-950/20" />
           <div className="relative container z-10 py-16 text-white md:py-24">
             {currentUser ? (
               /* DASHBOARD UTENTE LOGGATO */
@@ -1186,13 +1186,13 @@ export default function Home({
                   <Button size="lg" variant="secondary" className="h-14 w-full gap-2 rounded-full px-8 text-base font-bold shadow-2xl transition hover:-translate-y-0.5 sm:w-auto" onClick={runSearch} aria-label="Vai all'elenco degli annunci con filtri">
                     <Search className="w-5 h-5" /> Scopri gli annunci
                   </Button>
-                  <Button size="lg" variant="outline" className="h-14 w-full gap-2 rounded-full border-white bg-white/95 px-8 text-base font-bold text-primary shadow-2xl transition hover:-translate-y-0.5 hover:bg-[#17102a] sm:w-auto" onClick={() => setAuthModal("register")} aria-label="Registrati e pubblica gratis il tuo annuncio">
+                  <Button size="lg" variant="outline" className="h-14 w-full gap-2 rounded-full border-white bg-white/95 px-8 text-base font-bold text-primary shadow-2xl transition hover:-translate-y-0.5 hover:bg-[#171010] sm:w-auto" onClick={() => setAuthModal("register")} aria-label="Registrati e pubblica gratis il tuo annuncio">
                     <Sparkles className="w-5 h-5" /> Pubblica gratis
                   </Button>
                 </div>
                 <nav aria-label="Categorie in evidenza" className="mt-8 flex max-w-3xl flex-wrap justify-center gap-2 px-2">
                   {sortedCategories.slice(0,6).map((cat)=>(
-                    <a key={cat.id} href={`/categoria/${cat.id}/`} className="rounded-full border border-white/30 bg-black/35 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-violet-950">
+                    <a key={cat.id} href={`/categoria/${cat.id}/`} className="rounded-full border border-white/30 bg-black/35 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-rose-950">
                       {cat.name}{(categoryCounts[cat.id]??0)>0 ? ` · ${categoryCounts[cat.id]}` : ""}
                     </a>
                   ))}
@@ -1241,29 +1241,29 @@ export default function Home({
             </div>
 
             <form
-              className="mb-8 grid gap-3 rounded-[1.75rem] border border-violet-500/30 bg-[#17102a] p-4 text-[#f5f0ff] shadow-[0_18px_45px_rgba(0,0,0,0.35)] sm:grid-cols-[1.4fr_1fr_1fr] md:p-5"
+              className="mb-8 grid gap-3 rounded-[1.75rem] border border-rose-500/30 bg-[#171010] p-4 text-[#fff8f0] shadow-[0_18px_45px_rgba(0,0,0,0.35)] sm:grid-cols-[1.4fr_1fr_1fr] md:p-5"
               role="search"
               aria-label="Filtra gli annunci"
               onSubmit={(event) => event.preventDefault()}
             >
               <div>
-                <label htmlFor="ads-filter-search" className="mb-1 block text-xs font-semibold text-violet-200">Parola chiave</label>
+                <label htmlFor="ads-filter-search" className="mb-1 block text-xs font-semibold text-rose-200">Parola chiave</label>
                 <Input
                   id="ads-filter-search"
                   type="search"
                   placeholder="Cerca nel titolo o nella descrizione…"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  className="border-violet-500/30 bg-[#0a0618] text-[#f5f0ff] placeholder:text-violet-300/60"
+                  className="border-rose-500/30 bg-[#050303] text-[#fff8f0] placeholder:text-rose-300/60"
                 />
               </div>
               <div>
-                <label htmlFor="ads-filter-city" className="mb-1 block text-xs font-semibold text-violet-200">Città</label>
+                <label htmlFor="ads-filter-city" className="mb-1 block text-xs font-semibold text-rose-200">Città</label>
                 <select
                   id="ads-filter-city"
                   value={selectedCity ?? ""}
                   onChange={(event) => setSelectedCity(event.target.value || null)}
-                  className="h-10 w-full rounded-md border border-violet-500/30 bg-[#0a0618] px-3 text-sm text-[#f5f0ff] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                  className="h-10 w-full rounded-md border border-rose-500/30 bg-[#050303] px-3 text-sm text-[#fff8f0] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                 >
                   <option value="">Tutte le città</option>
                   {selectedCity && (cityCounts[selectedCity] ?? 0) === 0 && (
@@ -1275,12 +1275,12 @@ export default function Home({
                 </select>
               </div>
               <div>
-                <label htmlFor="ads-filter-category" className="mb-1 block text-xs font-semibold text-violet-200">Categoria</label>
+                <label htmlFor="ads-filter-category" className="mb-1 block text-xs font-semibold text-rose-200">Categoria</label>
                 <select
                   id="ads-filter-category"
                   value={categoryFilter ?? ""}
                   onChange={(event) => setCategoryFilter(event.target.value || null)}
-                  className="h-10 w-full rounded-md border border-violet-500/30 bg-[#0a0618] px-3 text-sm text-[#f5f0ff] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                  className="h-10 w-full rounded-md border border-rose-500/30 bg-[#050303] px-3 text-sm text-[#fff8f0] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                 >
                   <option value="">Tutte le categorie</option>
                   {sortedCategories.map((cat) => {
@@ -1301,7 +1301,7 @@ export default function Home({
                 {[...Array(8)].map((_, i) => (
                   <div key={i} className="rounded-xl overflow-hidden bg-card border border-border">
                     <div className="h-36 md:h-52 bg-gradient-to-r from-muted via-muted/50 to-muted animate-shimmer relative overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#120b24]/10 to-transparent animate-shimmer" />
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#0d0608]/10 to-transparent animate-shimmer" />
                     </div>
                     <div className="p-4 space-y-2.5">
                       <div className="h-4 bg-gradient-to-r from-muted to-muted/50 rounded w-3/4 animate-shimmer" />
@@ -1348,7 +1348,7 @@ export default function Home({
                   } ${isAdPromoted(ad) ? "ring-1 ring-primary/30" : ""} hover:shadow-2xl hover:-translate-y-1.5`}
                   onClick={() => navigate(`/ad/${slugify(ad.title)}-${ad.id}`)}
                 >
-                    <div className="relative h-44 overflow-hidden bg-gradient-to-br from-primary/20 to-purple-300/20 md:h-64">
+                    <div className="relative h-44 overflow-hidden bg-gradient-to-br from-primary/20 to-red-300/20 md:h-64">
                       {ad.image ? (
                         <img
                           src={ad.image}
@@ -1382,7 +1382,7 @@ export default function Home({
                         </div>
                       )}
                       {isPremiumActive(ad) && (
-                        <div className="absolute top-2 right-2 bg-gradient-to-r from-primary to-purple-600 text-white px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold shadow-lg flex items-center gap-1">
+                        <div className="absolute top-2 right-2 bg-gradient-to-r from-primary to-red-600 text-white px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold shadow-lg flex items-center gap-1">
                           <Crown className="w-3 h-3" /> Premium
                         </div>
                       )}
@@ -1393,7 +1393,7 @@ export default function Home({
                       )}
                       <button
                         className={`absolute bottom-2 right-2 rounded-full p-2 shadow-lg transition-all duration-300 active:scale-90 hover:scale-110 ${
-                          isSaved ? "bg-primary text-primary-foreground scale-110" : "bg-white/90 hover:bg-[#17102a] text-primary backdrop-blur-sm"
+                          isSaved ? "bg-primary text-primary-foreground scale-110" : "bg-white/90 hover:bg-[#171010] text-primary backdrop-blur-sm"
                         }`}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1468,7 +1468,7 @@ export default function Home({
 
 
         {/* CATEGORIES */}
-        <section className="bg-gradient-to-b from-violet-950/60 via-background to-background py-14 text-foreground md:py-24">
+        <section className="bg-gradient-to-b from-rose-950/60 via-background to-background py-14 text-foreground md:py-24">
           <div className="container">
             <h2 className="mb-3 text-center font-poppins text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
             Sfoglia per Categoria
@@ -1494,7 +1494,7 @@ export default function Home({
                 }}
               >
               <Card className={`group h-full cursor-pointer gap-0 overflow-hidden rounded-[1.75rem] border-0 bg-card py-0 shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
-                <div className="relative aspect-[3/4] h-full w-full overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500">
+                <div className="relative aspect-[3/4] h-full w-full overflow-hidden bg-gradient-to-br from-rose-600 via-red-600 to-fuchsia-500">
                   <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <Heart className="h-12 w-12 text-white/40" />
                   </div>
@@ -1506,7 +1506,7 @@ export default function Home({
                     className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
                     loading="lazy"
                   />
-                  <div className={`absolute inset-0 bg-gradient-to-t transition-all ${["from-violet-950/90 via-violet-950/10","from-fuchsia-950/90 via-fuchsia-950/10","from-indigo-950/90 via-indigo-950/10","from-rose-950/90 via-rose-950/10","from-purple-950/90 via-purple-950/10"][catIndex % 5]} to-transparent`} />
+                  <div className={`absolute inset-0 bg-gradient-to-t transition-all ${["from-rose-950/90 via-rose-950/10","from-fuchsia-950/90 via-fuchsia-950/10","from-rose-950/90 via-rose-950/10","from-rose-950/90 via-rose-950/10","from-red-950/90 via-red-950/10"][catIndex % 5]} to-transparent`} />
                   <div className="absolute inset-x-0 bottom-0 p-4 text-left md:p-5">
                     <p className="font-poppins text-base font-extrabold leading-tight text-white drop-shadow-lg md:text-lg">{cat.name}</p>
                     <p className="mt-0.5 text-[10px] font-medium text-white/75">
@@ -1527,7 +1527,7 @@ export default function Home({
         </section>
 
         {/* COME FUNZIONA + FAQ */}
-        <section className="border-t border-border bg-[#0d0820] py-14 text-foreground md:py-20" aria-labelledby="come-funziona">
+        <section className="border-t border-border bg-[#090404] py-14 text-foreground md:py-20" aria-labelledby="come-funziona">
           <div className="container">
             <h2 id="come-funziona" className="mb-3 text-center font-poppins text-3xl font-extrabold md:text-5xl">Come funziona Bakeka</h2>
             <p className="mx-auto mb-10 max-w-2xl text-center text-muted-foreground">Niente giri di parole: è una bacheca di annunci personali per adulti. Tu cerchi o pubblichi, noi teniamo ordine, discrezione e segnalazioni.</p>
@@ -1537,9 +1537,9 @@ export default function Home({
                 ["2 · Contatta con discrezione","Iscriviti gratis e scrivi in piattaforma: decidi tu quando condividere i tuoi recapiti."],
                 ["3 · Pubblica gratis","Crea il tuo annuncio in pochi minuti, gestiscilo dal profilo e segnala chi non rispetta le regole."],
               ].map(([t,d])=>(
-                <article key={t} className="rounded-3xl border border-violet-500/25 bg-[#17102a] p-6 shadow-xl">
+                <article key={t} className="rounded-3xl border border-rose-500/25 bg-[#171010] p-6 shadow-xl">
                   <h3 className="mb-2 font-poppins text-xl font-extrabold text-white">{t}</h3>
-                  <p className="text-sm leading-relaxed text-violet-200/85">{d}</p>
+                  <p className="text-sm leading-relaxed text-rose-200/85">{d}</p>
                 </article>
               ))}
             </div>
@@ -1756,7 +1756,7 @@ export default function Home({
                 {authModal === "login" && (
                   <button
                     type="button"
-                    className="text-sm text-violet-300 underline-offset-4 hover:underline"
+                    className="text-sm text-rose-300 underline-offset-4 hover:underline"
                     onClick={() => { setResetInviato(false); setResetErrore(null); setAuthModal("forgot"); }}
                   >
                     Password dimenticata?
@@ -1785,10 +1785,10 @@ export default function Home({
             className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
             onClick={() => setPublishOpen(false)}
           >
-            <Card className="w-full max-w-4xl max-h-[94vh] overflow-y-auto p-4 sm:p-7 relative border-violet-500/30 shadow-2xl dark:border-violet-900" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between mb-6 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 p-4 text-white shadow-lg">
+            <Card className="w-full max-w-4xl max-h-[94vh] overflow-y-auto p-4 sm:p-7 relative border-rose-500/30 shadow-2xl dark:border-rose-900" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between mb-6 rounded-2xl bg-gradient-to-r from-rose-600 to-fuchsia-600 p-4 text-white shadow-lg">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-500/20">
                     <Sparkles className="w-5 h-5 text-white" />
                   </div>
                   <div>
@@ -1821,9 +1821,9 @@ export default function Home({
               ) : (
                 <>
                   {/* Info limite */}
-                  <div className="flex items-center justify-between text-xs mb-5 bg-gradient-to-r from-purple-950/60 to-pink-950/40 dark:from-purple-950/20 dark:to-pink-950/20 border border-purple-500/30/50 dark:border-purple-800/30 rounded-xl px-4 py-3">
+                  <div className="flex items-center justify-between text-xs mb-5 bg-gradient-to-r from-red-950/60 to-fuchsia-950/40 dark:from-red-950/20 dark:to-fuchsia-950/20 border border-red-500/30/50 dark:border-red-800/30 rounded-xl px-4 py-3">
                     <span className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-purple-500" />
+                      <div className="w-2 h-2 rounded-full bg-red-500" />
                       Annunci oggi: <strong className="text-foreground">{adsPostedToday}/{dailyLimit}</strong>
                     </span>
                     <span className="flex items-center gap-1.5">
@@ -1832,10 +1832,10 @@ export default function Home({
                   </div>
 
                   {/* UPLOAD FOTO */}
-                  <div className="mb-6 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/60 to-pink-950/40 p-4 dark:border-violet-900 dark:from-violet-950/30 dark:to-pink-950/20">
+                  <div className="mb-6 rounded-2xl border border-rose-500/30 bg-gradient-to-br from-rose-950/60 to-fuchsia-950/40 p-4 dark:border-rose-900 dark:from-rose-950/30 dark:to-fuchsia-950/20">
                     <div className="mb-3 flex items-center justify-between gap-3">
                       <div><Label className="block text-base font-bold">1. Scegli la foto principale</Label><p className="text-xs text-muted-foreground">Ogni nuovo annuncio parte con una foto. Dopo la pubblicazione puoi sponsorizzarlo e aggiungerne fino a 5.</p></div>
-                      <span className="rounded-full bg-[#17102a] px-3 py-1 text-xs font-bold text-violet-300 shadow-sm dark:bg-background">{photoPreviewUrls.length}/{maxPhotos}</span>
+                      <span className="rounded-full bg-[#171010] px-3 py-1 text-xs font-bold text-rose-300 shadow-sm dark:bg-background">{photoPreviewUrls.length}/{maxPhotos}</span>
                     </div>
                     <input
                       ref={fileInputRef}
@@ -1984,7 +1984,7 @@ export default function Home({
                         }`}
                       >
                         <span
-                          className={`inline-block h-5 w-5 transform rounded-full bg-[#17102a] shadow-sm transition-transform ${
+                          className={`inline-block h-5 w-5 transform rounded-full bg-[#171010] shadow-sm transition-transform ${
                             publishForm.calls_only ? "translate-x-[22px]" : "translate-x-[2px]"
                           }`}
                         />
@@ -2013,7 +2013,7 @@ export default function Home({
                   {/* CAMPI DETTAGLIO */}
                   <div className="mt-6 pt-6 border-t border-border">
                     <div className="flex items-center gap-2 mb-4">
-                      <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-sm">
+                      <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-red-500 to-fuchsia-500 flex items-center justify-center shadow-sm">
                         <Sparkles className="w-3.5 h-3.5 text-white" />
                       </div>
                       <h3 className="text-sm font-bold">Dettagli aggiuntivi</h3>
@@ -2090,8 +2090,8 @@ export default function Home({
                                 }}
                                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold border-2 transition-all duration-200 ${
                                   selected
-                                    ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white border-purple-600 shadow-lg shadow-purple-600/30 scale-105"
-                                    : "bg-background text-muted-foreground border-border hover:border-purple-400 hover:text-purple-300 hover:bg-purple-500/10/50"
+                                    ? "bg-gradient-to-r from-red-600 to-fuchsia-600 text-white border-red-600 shadow-lg shadow-red-600/30 scale-105"
+                                    : "bg-background text-muted-foreground border-border hover:border-red-400 hover:text-red-300 hover:bg-red-500/10/50"
                                 }`}
                               >
                                 {selected && <span className="mr-1">✓ </span>}
@@ -2180,7 +2180,7 @@ export default function Home({
               </div>
               <h2 className="text-2xl font-bold font-poppins mb-1">Annuncio pubblicato!</h2>
               <p className="text-muted-foreground text-sm mb-1">&quot;{successModal.title}&quot;</p>
-              <div className="inline-flex items-center gap-1.5 bg-purple-500/10 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 text-xs px-3 py-1.5 rounded-full mb-6">
+              <div className="inline-flex items-center gap-1.5 bg-red-500/10 dark:bg-red-950/30 text-red-700 dark:text-red-300 text-xs px-3 py-1.5 rounded-full mb-6">
                 <Sparkles className="w-3 h-3" />
                 {successModal.vetrina ? "Vetrina programmata con successo" : "Ora visibile a tutti gli utenti"}
               </div>
@@ -2238,7 +2238,7 @@ export default function Home({
                     aria-label="Incontri di Bakeka su Instagram (@incontridibakeka)"
                     className="inline-flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                   >
-                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white">
+                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-rose-600 to-fuchsia-600 text-white">
                       <Instagram className="h-4 w-4" aria-hidden="true" />
                     </span>
                     @incontridibakeka
@@ -2315,7 +2315,7 @@ export default function Home({
             style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
           >
             <Button
-              className="h-12 w-full gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-base font-bold shadow-2xl shadow-violet-950/30"
+              className="h-12 w-full gap-2 rounded-2xl bg-gradient-to-r from-rose-600 to-fuchsia-600 text-base font-bold shadow-2xl shadow-rose-950/30"
               onClick={currentUser ? openPublish : () => setAuthModal("register")}
               aria-label={currentUser ? "Pubblica gratis il tuo annuncio" : "Registrati e pubblica gratis il tuo annuncio"}
             >
