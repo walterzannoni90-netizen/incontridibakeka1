@@ -18,6 +18,7 @@ const Messages = lazy(() => import("./pages/Messages"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const RecuperaPassword = lazy(() => import("./pages/RecuperaPassword"));
 
 const ROUTER_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -83,6 +84,7 @@ function Router() {
         <Route path={"/admin"} component={AdminPanel} />
         <Route path={"/blog"} component={Blog} />
         <Route path={"/blog/:slug"} component={BlogPost} />
+        <Route path={"/recupera-password"} component={RecuperaPassword} />
         <Route path={"/404"} component={NotFound} />
         <Route component={NotFound} />
       </Switch>
