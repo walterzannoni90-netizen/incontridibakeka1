@@ -44,41 +44,40 @@
 }
 
 :root {
-  /* Bakeka Brand Colors */
-  --primary: #8b5cf6;  /* Vibrant Purple */
-  --primary-foreground: #f8f5ff;
-  --sidebar-primary: #7c3aed;
-  --sidebar-primary-foreground: #f8f5ff;
-  --accent: #f59e0b;  /* Amber - Premium/Verified */
-  --accent-foreground: #ffffff;
-  --secondary: #06b6d4;  /* Cyan - Modern */
-  --secondary-foreground: #ffffff;
-  --chart-1: #8b5cf6;
-  --chart-2: #06b6d4;
-  --chart-3: #f59e0b;
-  --chart-4: #ec4899;
-  --chart-5: #6366f1;
-  --radius: 0.65rem;
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #f1f5f9;
-  --ring: #8b5cf6;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #8b5cf6;
+  --primary: #a78bfa;  /* Lighter purple for dark mode */
+  --primary-foreground: #1e1b4b;
+  --sidebar-primary: #9f7aea;
+  --sidebar-primary-foreground: #1e1b4b;
+  --accent: #fbbf24;  /* Lighter amber */
+  --accent-foreground: #1e1b4b;
+  --secondary: #22d3ee;  /* Lighter cyan */
+  --secondary-foreground: #1e1b4b;
+  --background: #0a0618;
+  --foreground: #f5f0ff;
+  --card: #17102a;
+  --card-foreground: #f5f0ff;
+  --popover: #17102a;
+  --popover-foreground: #f5f0ff;
+  --muted: #241a42;
+  --muted-foreground: #c4b5e3;
+  --destructive: #f87171;
+  --destructive-foreground: #0f172a;
+  --border: #34265c;
+  --input: #1d1436;
+  --ring: #a78bfa;
+  --chart-1: #a78bfa;
+  --chart-2: #22d3ee;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+  --chart-5: #818cf8;
+  --sidebar: #120b24;
+  --sidebar-foreground: #f5f0ff;
+  --sidebar-accent: #241a42;
+  --sidebar-accent-foreground: #f5f0ff;
+  --sidebar-border: #34265c;
+  --sidebar-ring: #a78bfa;
 }
+
 
 .dark {
   --primary: #a78bfa;  /* Lighter purple for dark mode */
@@ -89,29 +88,29 @@
   --accent-foreground: #1e1b4b;
   --secondary: #22d3ee;  /* Lighter cyan */
   --secondary-foreground: #1e1b4b;
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
-  --muted: #334155;
-  --muted-foreground: #cbd5e1;
+  --background: #0a0618;
+  --foreground: #f5f0ff;
+  --card: #17102a;
+  --card-foreground: #f5f0ff;
+  --popover: #17102a;
+  --popover-foreground: #f5f0ff;
+  --muted: #241a42;
+  --muted-foreground: #c4b5e3;
   --destructive: #f87171;
   --destructive-foreground: #0f172a;
-  --border: #334155;
-  --input: #1e293b;
+  --border: #34265c;
+  --input: #1d1436;
   --ring: #a78bfa;
   --chart-1: #a78bfa;
   --chart-2: #22d3ee;
   --chart-3: #fbbf24;
   --chart-4: #f472b6;
   --chart-5: #818cf8;
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-accent: #334155;
-  --sidebar-accent-foreground: #f1f5f9;
-  --sidebar-border: #334155;
+  --sidebar: #120b24;
+  --sidebar-foreground: #f5f0ff;
+  --sidebar-accent: #241a42;
+  --sidebar-accent-foreground: #f5f0ff;
+  --sidebar-border: #34265c;
   --sidebar-ring: #a78bfa;
 }
 
@@ -161,6 +160,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    color-scheme: dark;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
