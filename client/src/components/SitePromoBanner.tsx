@@ -63,10 +63,10 @@ export default function SitePromoBanner({ variant = "discover", compact = false 
 
   return (
     <section className={compact ? "px-3 py-5 md:px-6" : "container py-7 md:py-10"} aria-label={item.eyebrow}>
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-white/15 text-white shadow-xl shadow-violet-950/15">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-white/15 text-white shadow-2xl shadow-violet-950/25">
         <img
-          src="/images/site-promo-banner.png"
-          alt="Città digitale italiana, connessioni, chat e sicurezza"
+          src="/images/categoria-coppie.webp"
+          alt="" aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover object-[68%_center]"
           loading="lazy"
         />
