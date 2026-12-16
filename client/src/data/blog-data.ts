@@ -13,6 +13,93 @@ export interface BlogArticle {
 
 export const blogArticles: BlogArticle[] = [
   {
+    title: "Annunci personali in Italia: guida per cercare in tutta Italia",
+    slug: "annunci-personali-italia-guida",
+    city: null,
+    category: "piattaforma",
+    categoryTitle: "La piattaforma",
+    date: "16 dicembre 2026",
+    publishedAt: "2026-12-16",
+    updatedAt: "2026-12-16",
+    excerpt:
+      "Come cercare annunci personali per adulti in tutta Italia: filtri per città e categoria, contatti discreti e pubblicazione gratuita.",
+    content: `Cerchi annunci personali in Italia e non sai da dove partire? Incontri di Bakeka è una bacheca per maggiorenni dove gli annunci sono organizzati per città e categoria, così puoi restringere la ricerca alla tua zona invece di scorrere profili lontani e inutili.
+
+## Parti dalla tua città
+
+Dalla pagina principale scegli la città in cui vuoi conoscere persone: Napoli, Milano, Roma, Torino, Bologna, Firenze e le altre località presenti sulla piattaforma. Se nella tua città gli annunci attivi sono ancora pochi, la pagina lo dichiara apertamente: non inventiamo profili per sembrare più grandi. In quel caso puoi allargare la ricerca alle città vicine oppure pubblicare gratis il tuo annuncio e farti trovare per primo.
+
+## Filtra per categoria
+
+Ogni annuncio appartiene a una categoria precisa: donna cerca uomo, uomo cerca donna, coppie, amicizia, eventi e feste e le altre sezioni della bacheca. Usare la categoria giusta evita contatti fuori tema e fa risparmiare tempo a entrambe le parti.
+
+## Contatta con discrezione
+
+Quando trovi un annuncio interessante, usa i canali indicati nella scheda. Non condividere subito documenti, indirizzo di casa o dati bancari: una conversazione seria non ha bisogno di queste informazioni. Se un annuncio ti sembra ingannevole, segnalalo dalla scheda.
+
+## Pubblica gratis il tuo annuncio
+
+Se non trovi quello che cerchi, pubblica tu: la pubblicazione di base è gratuita, richiede pochi minuti e l'annuncio compare nelle ricerche della tua città e categoria. Un titolo chiaro, una descrizione sincera e la città corretta sono gli ingredienti che fanno ricevere contatti veri in tutta Italia.`,
+  },
+  {
+    title: "Incontri a Napoli, Milano e Roma: come cercare annunci nella tua città",
+    slug: "incontri-napoli-milano-roma-cercare-annunci",
+    city: null,
+    category: "visibilita",
+    categoryTitle: "Visibilità",
+    date: "16 dicembre 2026",
+    publishedAt: "2026-12-16",
+    updatedAt: "2026-12-16",
+    excerpt:
+      "Napoli, Milano, Roma e le altre grandi città: come usare le pagine città di Bakeka per trovare annunci personali vicini a te.",
+    content: `Nelle grandi città il problema non è la mancanza di persone, ma trovare quelle giuste senza perdere tempo. Le pagine città di Incontri di Bakeka raccolgono gli annunci personali attivi di ogni località, dai grandi centri come Napoli, Milano e Roma alle città più piccole in tutta Italia.
+
+## Perché cercare per città
+
+Un annuncio nella tua città significa potersi incontrare davvero, senza viaggi impossibili e senza conversazioni che restano solo online. Per questo ogni città ha una pagina dedicata, ad esempio la pagina degli incontri a Napoli, con gli annunci attivi aggiornati dal database della piattaforma.
+
+## Cosa trovi nella pagina della tua città
+
+Nella pagina città vedi gli annunci attivi in quella località, con categoria, titolo e data di pubblicazione. Se una città ha ancora pochi annunci, lo leggi chiaramente nella pagina: la piattaforma è in crescita e preferiamo dirlo piuttosto che mostrare profili finti. Puoi sempre controllare anche le città vicine o pubblicare gratis per attirare i primi contatti.
+
+## Consigli per le grandi città
+
+A Milano, Roma o Napoli indica nella descrizione la zona in cui ti muovi di solito, senza scrivere l'indirizzo esatto: aiuta chi legge a capire se siete compatibili anche logisticamente. Scegli la categoria più precisa e aggiorna l'annuncio quando cambiano disponibilità o obiettivo.
+
+## Fatti trovare nella tua città
+
+Chi cerca a Napoli, Milano, Roma o in qualsiasi altra città italiana vede per primi gli annunci di quella località. Pubblicare gratis con città e categoria corrette è il modo più semplice per entrare in quelle ricerche e ricevere contatti da persone vicine a te.`,
+  },
+  {
+    title: "Categorie di annunci personali: quale scegliere per farti trovare",
+    slug: "categorie-annunci-personali-quale-scegliere",
+    city: null,
+    category: "pubblicare",
+    categoryTitle: "Pubblicare",
+    date: "16 dicembre 2026",
+    publishedAt: "2026-12-16",
+    updatedAt: "2026-12-16",
+    excerpt:
+      "Donna cerca uomo, uomo cerca donna, coppie, amicizia, eventi: guida alle categorie di Bakeka per pubblicare nella sezione giusta.",
+    content: `La categoria è la prima cosa che chi cerca usa per filtrare gli annunci. Pubblicare nella sezione sbagliata significa ricevere contatti fuori tema o non riceverne affatto. Ecco come orientarti tra le categorie di Incontri di Bakeka, valide in tutta Italia.
+
+## Le categorie principali
+
+Donna cerca uomo e uomo cerca donna sono le sezioni per chi cerca una conoscenza con l'altro sesso. Donna cerca donna e uomo cerca uomo raccolgono chi cerca persone dello stesso sesso. La categoria coppie è dedicata alle coppie che cercano nuove conoscenze insieme, mentre amicizia è pensata per chi vuole semplicemente conoscere persone nuove nella propria città, senza altre aspettative.
+
+## Eventi, feste e altre sezioni
+
+La sezione eventi e feste serve per serate, feste e occasioni di incontro di gruppo. Massaggi e accompagnatrici hanno regole proprie e descrizioni che devono restare coerenti con la sezione. Se il tuo annuncio non rientra in nessuna categoria, rileggi le descrizioni: quasi sempre esiste una sezione adatta, e sceglierla bene vale più di un titolo ad effetto.
+
+## Una categoria, un annuncio
+
+Pubblica un solo annuncio nella categoria più precisa invece di copie identiche in più sezioni o città: i duplicati confondono chi cerca e possono essere rimossi in moderazione. Se il tuo obiettivo cambia, modifica l'annuncio esistente.
+
+## Categoria giusta, contatti giusti
+
+Chi filtra per categoria sa già cosa cerca: arrivare in quella ricerca con città corretta, titolo chiaro e descrizione sincera è il modo più efficace per trasformare le visualizzazioni in contatti reali, a Napoli come in tutta Italia.`,
+  },
+  {
     title: "Come funziona Incontri di Bakeka",
     slug: "come-funziona-incontri-di-bakeka",
     city: null,
