@@ -120,6 +120,7 @@ export default function Home({
   const [publishOpen, setPublishOpen] = useState(false);
   const [authForm, setAuthForm] = useState({ name: "", email: "", password: "" });
   const [resetInviato, setResetInviato] = useState(false);
+  const [resetErrore, setResetErrore] = useState<string | null>(null);
   const [publishForm, setPublishForm] = useState({
     title: "",
     description: "",
@@ -443,16 +444,26 @@ export default function Home({
 
   const handleAuth = async () => {
     if (authModal === "forgot") {
-      if (!authForm.email) {
-        alert("Inserisci la tua email.");
+      const email = authForm.email.trim();
+      setResetErrore(null);
+      setResetInviato(false);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setResetErrore("Inserisci un indirizzo email valido, ad esempio nome@email.it.");
         return;
       }
       setBusy(true);
       try {
-        await requestPasswordReset(authForm.email);
+        await requestPasswordReset(email);
         setResetInviato(true);
-      } catch {
-        alert("Non è stato possibile inviare l'email. Controlla l'indirizzo e riprova.");
+      } catch (error) {
+        console.error("[auth] Invio link di recupero fallito:", error);
+        const raw = error instanceof Error ? error.message : "";
+        const msg = /rate limit|too many|security purposes/i.test(raw)
+          ? "Hai richiesto troppi link di recupero. Aspetta qualche minuto e riprova."
+          : /invalid.*email|email.*invalid/i.test(raw)
+            ? "L'indirizzo email non è valido. Controllalo e riprova."
+            : `Non è stato possibile inviare l'email${raw ? `: ${raw}` : ""}. Riprova tra qualche minuto.`;
+        setResetErrore(msg);
       } finally {
         setBusy(false);
       }
@@ -1668,7 +1679,9 @@ export default function Home({
                   placeholder="Email"
                   type="email"
                   value={authForm.email}
-                  onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                  disabled={busy}
+                  onChange={(e) => { setAuthForm({ ...authForm, email: e.target.value }); setResetErrore(null); setResetInviato(false); }}
+                  onKeyDown={(e) => e.key === "Enter" && handleAuth()}
                 />
                 {authModal === "forgot" && !resetInviato && (
                   <p className="text-sm text-muted-foreground">
@@ -1677,10 +1690,15 @@ export default function Home({
                   </p>
                 )}
                 {authModal === "forgot" && resetInviato && (
-                  <p className="text-sm text-emerald-300">
-                    Se l'email è registrata, riceverai un link per impostare una
-                    nuova password. Controlla anche la cartella spam.
-                  </p>
+                  <div role="status" className="rounded-xl border border-emerald-400/50 bg-emerald-500/15 p-4 text-sm font-medium text-emerald-200">
+                    ✅ Email inviata a <strong>{authForm.email.trim()}</strong>. Se l'email è registrata,
+                    riceverai un link per impostare una nuova password. Controlla anche la cartella spam.
+                  </div>
+                )}
+                {authModal === "forgot" && resetErrore && (
+                  <div role="alert" className="rounded-xl border border-red-400/50 bg-red-500/15 p-4 text-sm font-medium text-red-200">
+                    ⚠️ {resetErrore}
+                  </div>
                 )}
                 {authModal !== "forgot" && (
                 <Input
@@ -1695,14 +1713,14 @@ export default function Home({
                   <button
                     type="button"
                     className="text-sm text-violet-300 underline-offset-4 hover:underline"
-                    onClick={() => { setResetInviato(false); setAuthModal("forgot"); }}
+                    onClick={() => { setResetInviato(false); setResetErrore(null); setAuthModal("forgot"); }}
                   >
                     Password dimenticata?
                   </button>
                 )}
 
                 <Button className="w-full" onClick={handleAuth} disabled={busy}>
-                  {busy ? "Attendi..." : authModal === "login" ? "Entra" : authModal === "register" ? "Crea account" : "Invia link di recupero"}
+                  {busy ? (authModal === "forgot" ? "Invio in corso..." : "Attendi...") : authModal === "login" ? "Entra" : authModal === "register" ? "Crea account" : "Invia link di recupero"}
                 </Button>
 
                 <Button
