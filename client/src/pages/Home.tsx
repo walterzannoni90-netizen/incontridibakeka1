@@ -734,7 +734,7 @@ export default function Home({
       )}
 
       {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#050303]/85 shadow-[0_8px_30px_rgba(76,29,149,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#050303]/85 shadow-[0_8px_30px_rgba(69,10,10,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/")}>
             <img src="/logo.svg" alt="Incontri di Bakeka" className="h-9 w-auto" />
@@ -823,7 +823,7 @@ export default function Home({
             />
             <Button
               size="sm"
-              className="hidden lg:inline-flex gap-1.5 bg-gradient-to-r from-rose-600 to-fuchsia-600 text-white hover:opacity-90"
+              className="hidden lg:inline-flex gap-1.5 bg-gradient-to-r from-rose-600 to-amber-600 text-white hover:opacity-90"
               onClick={currentUser ? openPublish : () => setAuthModal("register")}
             >
               <Plus className="w-4 h-4" /> Pubblica annuncio
@@ -1124,7 +1124,7 @@ export default function Home({
             fetchPriority="high"
             className="absolute inset-0 h-full w-full scale-105 object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-red-950/90 via-red-950/65 to-fuchsia-950/25" />
+          <div className="absolute inset-0 bg-gradient-to-r from-red-950/90 via-red-950/65 to-amber-950/25" />
           <div className="absolute inset-0 bg-gradient-to-t from-red-950/80 via-transparent to-red-950/20" />
           <div className="relative container z-10 py-16 text-white md:py-24">
             {currentUser ? (
@@ -1493,8 +1493,8 @@ export default function Home({
                   window.setTimeout(() => document.getElementById("ads-section")?.scrollIntoView({ behavior: "smooth" }), 0);
                 }}
               >
-              <Card className={`group h-full cursor-pointer gap-0 overflow-hidden rounded-[1.75rem] border-0 bg-card py-0 shadow-[0_18px_45px_rgba(76,29,149,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(76,29,149,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
-                <div className="relative aspect-[3/4] h-full w-full overflow-hidden bg-gradient-to-br from-rose-600 via-red-600 to-fuchsia-500">
+              <Card className={`group h-full cursor-pointer gap-0 overflow-hidden rounded-[1.75rem] border-0 bg-card py-0 shadow-[0_18px_45px_rgba(69,10,10,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(69,10,10,0.28)] ${empty ? "opacity-70 saturate-[.55] hover:opacity-100 hover:saturate-100" : ""}`}>
+                <div className="relative aspect-[3/4] h-full w-full overflow-hidden bg-gradient-to-br from-rose-600 via-red-600 to-amber-500">
                   <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <Heart className="h-12 w-12 text-white/40" />
                   </div>
@@ -1506,7 +1506,7 @@ export default function Home({
                     className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
                     loading="lazy"
                   />
-                  <div className={`absolute inset-0 bg-gradient-to-t transition-all ${["from-rose-950/90 via-rose-950/10","from-fuchsia-950/90 via-fuchsia-950/10","from-rose-950/90 via-rose-950/10","from-rose-950/90 via-rose-950/10","from-red-950/90 via-red-950/10"][catIndex % 5]} to-transparent`} />
+                  <div className={`absolute inset-0 bg-gradient-to-t transition-all ${["from-rose-950/90 via-rose-950/10","from-amber-950/90 via-amber-950/10","from-rose-950/90 via-rose-950/10","from-rose-950/90 via-rose-950/10","from-red-950/90 via-red-950/10"][catIndex % 5]} to-transparent`} />
                   <div className="absolute inset-x-0 bottom-0 p-4 text-left md:p-5">
                     <p className="font-poppins text-base font-extrabold leading-tight text-white drop-shadow-lg md:text-lg">{cat.name}</p>
                     <p className="mt-0.5 text-[10px] font-medium text-white/75">
@@ -1786,7 +1786,7 @@ export default function Home({
             onClick={() => setPublishOpen(false)}
           >
             <Card className="w-full max-w-4xl max-h-[94vh] overflow-y-auto p-4 sm:p-7 relative border-rose-500/30 shadow-2xl dark:border-rose-900" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between mb-6 rounded-2xl bg-gradient-to-r from-rose-600 to-fuchsia-600 p-4 text-white shadow-lg">
+              <div className="flex items-center justify-between mb-6 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 p-4 text-white shadow-lg">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-500/20">
                     <Sparkles className="w-5 h-5 text-white" />
@@ -1821,7 +1821,7 @@ export default function Home({
               ) : (
                 <>
                   {/* Info limite */}
-                  <div className="flex items-center justify-between text-xs mb-5 bg-gradient-to-r from-red-950/60 to-fuchsia-950/40 dark:from-red-950/20 dark:to-fuchsia-950/20 border border-red-500/30/50 dark:border-red-800/30 rounded-xl px-4 py-3">
+                  <div className="flex items-center justify-between text-xs mb-5 bg-gradient-to-r from-red-950/60 to-amber-950/40 dark:from-red-950/20 dark:to-amber-950/20 border border-red-500/30/50 dark:border-red-800/30 rounded-xl px-4 py-3">
                     <span className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-red-500" />
                       Annunci oggi: <strong className="text-foreground">{adsPostedToday}/{dailyLimit}</strong>
@@ -1832,7 +1832,7 @@ export default function Home({
                   </div>
 
                   {/* UPLOAD FOTO */}
-                  <div className="mb-6 rounded-2xl border border-rose-500/30 bg-gradient-to-br from-rose-950/60 to-fuchsia-950/40 p-4 dark:border-rose-900 dark:from-rose-950/30 dark:to-fuchsia-950/20">
+                  <div className="mb-6 rounded-2xl border border-rose-500/30 bg-gradient-to-br from-rose-950/60 to-amber-950/40 p-4 dark:border-rose-900 dark:from-rose-950/30 dark:to-amber-950/20">
                     <div className="mb-3 flex items-center justify-between gap-3">
                       <div><Label className="block text-base font-bold">1. Scegli la foto principale</Label><p className="text-xs text-muted-foreground">Ogni nuovo annuncio parte con una foto. Dopo la pubblicazione puoi sponsorizzarlo e aggiungerne fino a 5.</p></div>
                       <span className="rounded-full bg-[#171010] px-3 py-1 text-xs font-bold text-rose-300 shadow-sm dark:bg-background">{photoPreviewUrls.length}/{maxPhotos}</span>
@@ -2013,7 +2013,7 @@ export default function Home({
                   {/* CAMPI DETTAGLIO */}
                   <div className="mt-6 pt-6 border-t border-border">
                     <div className="flex items-center gap-2 mb-4">
-                      <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-red-500 to-fuchsia-500 flex items-center justify-center shadow-sm">
+                      <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-red-500 to-amber-500 flex items-center justify-center shadow-sm">
                         <Sparkles className="w-3.5 h-3.5 text-white" />
                       </div>
                       <h3 className="text-sm font-bold">Dettagli aggiuntivi</h3>
@@ -2090,7 +2090,7 @@ export default function Home({
                                 }}
                                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold border-2 transition-all duration-200 ${
                                   selected
-                                    ? "bg-gradient-to-r from-red-600 to-fuchsia-600 text-white border-red-600 shadow-lg shadow-red-600/30 scale-105"
+                                    ? "bg-gradient-to-r from-red-600 to-amber-600 text-white border-red-600 shadow-lg shadow-red-600/30 scale-105"
                                     : "bg-background text-muted-foreground border-border hover:border-red-400 hover:text-red-300 hover:bg-red-500/10/50"
                                 }`}
                               >
@@ -2238,7 +2238,7 @@ export default function Home({
                     aria-label="Incontri di Bakeka su Instagram (@incontridibakeka)"
                     className="inline-flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                   >
-                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-rose-600 to-fuchsia-600 text-white">
+                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-rose-600 to-amber-600 text-white">
                       <Instagram className="h-4 w-4" aria-hidden="true" />
                     </span>
                     @incontridibakeka
@@ -2315,7 +2315,7 @@ export default function Home({
             style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
           >
             <Button
-              className="h-12 w-full gap-2 rounded-2xl bg-gradient-to-r from-rose-600 to-fuchsia-600 text-base font-bold shadow-2xl shadow-rose-950/30"
+              className="h-12 w-full gap-2 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 text-base font-bold shadow-2xl shadow-rose-950/30"
               onClick={currentUser ? openPublish : () => setAuthModal("register")}
               aria-label={currentUser ? "Pubblica gratis il tuo annuncio" : "Registrati e pubblica gratis il tuo annuncio"}
             >

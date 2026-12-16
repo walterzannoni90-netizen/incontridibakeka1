@@ -152,7 +152,7 @@ export default function CityPage() {
     };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-rose-950/60 via-background to-fuchsia-950/40/60 text-foreground">
+    <div className="min-h-screen bg-gradient-to-b from-rose-950/60 via-background to-amber-950/40/60 text-foreground">
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-5 text-sm font-semibold">
         <a href="/" onClick={spaLink("/")} className="font-poppins text-base font-bold text-rose-300">
           Incontri di Bakeka
@@ -204,7 +204,7 @@ export default function CityPage() {
             <a
               href="/?action=publish"
               onClick={spaLink("/?action=publish")}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-amber-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
             >
               <Plus className="h-4 w-4" /> Pubblica gratis il tuo annuncio
             </a>
@@ -225,7 +225,7 @@ export default function CityPage() {
         )}
 
         {state.status === "error" && (
-          <section className="mt-8 rounded-3xl border border-fuchsia-500/20 bg-[#171010] p-6 text-center shadow-sm">
+          <section className="mt-8 rounded-3xl border border-amber-500/20 bg-[#171010] p-6 text-center shadow-sm">
             <h2 className="font-poppins text-xl font-bold">
               Annunci momentaneamente non disponibili
             </h2>
@@ -260,7 +260,7 @@ export default function CityPage() {
             <a
               href="/?action=publish"
               onClick={spaLink("/?action=publish")}
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-amber-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
             >
               Pubblica gratis a {cityName} <ArrowRight className="h-4 w-4" />
             </a>
@@ -311,7 +311,7 @@ export default function CityPage() {
                           />
                         )}
                         <div className="p-5">
-                          <p className="text-xs font-bold uppercase tracking-wide text-fuchsia-300">
+                          <p className="text-xs font-bold uppercase tracking-wide text-amber-300">
                             {categoryName(ad.category)}
                             {ad.is_verified ? " · Verificato" : ""}
                           </p>
@@ -358,7 +358,7 @@ export default function CityPage() {
 
         <RotatingPromoBanner slotOffset={2} compact />
 
-        <section className="mt-10 rounded-3xl border border-fuchsia-500/20 bg-[#171010]/90 p-6 shadow-sm md:p-8">
+        <section className="mt-10 rounded-3xl border border-amber-500/20 bg-[#171010]/90 p-6 shadow-sm md:p-8">
           <h2 className="font-poppins text-xl font-bold">
             Prima di contattare qualcuno a {cityName}
           </h2>

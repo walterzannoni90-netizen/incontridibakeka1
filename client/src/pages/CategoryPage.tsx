@@ -172,7 +172,7 @@ export default function CategoryPage() {
     };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-rose-950/60 via-background to-fuchsia-950/40/60 text-foreground">
+    <div className="min-h-screen bg-gradient-to-b from-rose-950/60 via-background to-amber-950/40/60 text-foreground">
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-5 text-sm font-semibold">
         <a href="/" onClick={spaLink("/")} className="font-poppins text-base font-bold text-rose-300">
           Incontri di Bakeka
@@ -201,7 +201,7 @@ export default function CategoryPage() {
               categoria corretta.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="/" onClick={spaLink("/")} className="rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90">
+              <a href="/" onClick={spaLink("/")} className="rounded-full bg-gradient-to-r from-rose-600 to-amber-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90">
                 Vedi gli annunci attivi
               </a>
               <a href="/?action=publish" onClick={spaLink("/?action=publish")} className="rounded-full border border-rose-500/30 bg-[#171010] px-5 py-2.5 text-sm font-bold text-rose-300 hover:border-rose-400">
@@ -241,7 +241,7 @@ export default function CategoryPage() {
                 <a
                   href="/?action=publish"
                   onClick={spaLink("/?action=publish")}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-amber-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
                 >
                   <Plus className="h-4 w-4" /> Pubblica gratis in questa categoria
                 </a>
@@ -262,7 +262,7 @@ export default function CategoryPage() {
             )}
 
             {state.status === "error" && (
-              <section className="mt-8 rounded-3xl border border-fuchsia-500/20 bg-[#171010] p-6 text-center shadow-sm">
+              <section className="mt-8 rounded-3xl border border-amber-500/20 bg-[#171010] p-6 text-center shadow-sm">
                 <h2 className="font-poppins text-xl font-bold">
                   Annunci momentaneamente non disponibili
                 </h2>
@@ -297,7 +297,7 @@ export default function CategoryPage() {
                 <a
                   href="/?action=publish"
                   onClick={spaLink("/?action=publish")}
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-amber-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
                 >
                   Pubblica gratis <ArrowRight className="h-4 w-4" />
                 </a>
@@ -348,7 +348,7 @@ export default function CategoryPage() {
                               />
                             )}
                             <div className="p-5">
-                              <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-fuchsia-300">
+                              <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-amber-300">
                                 <MapPin className="h-3.5 w-3.5" /> {ad.city}
                                 {ad.is_verified ? " · Verificato" : ""}
                               </p>
@@ -395,7 +395,7 @@ export default function CategoryPage() {
 
             <RotatingPromoBanner slotOffset={1} compact />
 
-            <section className="mt-10 rounded-3xl border border-fuchsia-500/20 bg-[#171010]/90 p-6 shadow-sm md:p-8">
+            <section className="mt-10 rounded-3xl border border-amber-500/20 bg-[#171010]/90 p-6 shadow-sm md:p-8">
               <h2 className="font-poppins text-xl font-bold">
                 Contenuti pubblicati dagli utenti
               </h2>

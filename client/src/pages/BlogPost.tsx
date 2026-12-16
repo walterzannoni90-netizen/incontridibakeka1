@@ -98,7 +98,7 @@ export default function BlogPost() {
 
   if (!article) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-rose-950/60 via-background to-fuchsia-950/40/60 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-rose-950/60 via-background to-amber-950/40/60 p-4">
         <div className="text-center">
           <h1 className="mb-2 font-poppins text-2xl font-bold">Articolo non trovato</h1>
           <p className="mb-4 text-muted-foreground">
@@ -113,7 +113,7 @@ export default function BlogPost() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-rose-950/60 via-background to-fuchsia-950/40/60 text-foreground">
+    <div className="min-h-screen bg-gradient-to-b from-rose-950/60 via-background to-amber-950/40/60 text-foreground">
       <article className="mx-auto max-w-6xl px-4 py-8 md:py-12">
         <a
           href="/blog/"
@@ -123,8 +123,8 @@ export default function BlogPost() {
           <ArrowLeft className="h-4 w-4" /> Torna al blog
         </a>
 
-        <header className="relative mb-10 overflow-hidden rounded-3xl border border-rose-500/20 bg-gradient-to-br from-rose-950/60 via-[#0d0608] to-fuchsia-950/40 p-6 shadow-sm md:p-12">
-          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-fuchsia-200/40 blur-3xl" />
+        <header className="relative mb-10 overflow-hidden rounded-3xl border border-rose-500/20 bg-gradient-to-br from-rose-950/60 via-[#0d0608] to-amber-950/40 p-6 shadow-sm md:p-12">
+          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-amber-200/40 blur-3xl" />
           <div className="relative max-w-4xl">
             <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span className="rounded-full bg-rose-500/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-300">
@@ -247,7 +247,7 @@ export default function BlogPost() {
                   onClick={spaLink(`/blog/${item.slug}`)}
                   className="group block rounded-3xl border border-rose-500/20 bg-[#171010] p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
                     {item.categoryTitle}
                   </span>
                   <h3 className="mt-2 font-poppins font-bold leading-snug group-hover:text-rose-300">
@@ -262,7 +262,7 @@ export default function BlogPost() {
           </section>
         )}
 
-        <div className="mt-12 rounded-3xl border border-rose-500/20 bg-gradient-to-br from-rose-950/60 to-fuchsia-950/40 p-6 text-center md:p-8">
+        <div className="mt-12 rounded-3xl border border-rose-500/20 bg-gradient-to-br from-rose-950/60 to-amber-950/40 p-6 text-center md:p-8">
           <h2 className="mb-2 font-poppins text-lg font-bold">
             Vuoi pubblicare il tuo annuncio?
           </h2>
@@ -275,7 +275,7 @@ export default function BlogPost() {
             <a
               href="/?action=publish"
               onClick={spaLink("/?action=publish")}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-amber-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:opacity-90"
             >
               Pubblica gratis <ArrowRight className="h-4 w-4" />
             </a>
