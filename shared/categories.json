@@ -15,19 +15,19 @@
     "id": "trans",
     "name": "Trans",
     "description": "Annunci personali della community trans, organizzati per città e aggiornati dagli autori.",
-    "image": "/images/categoria-donna.webp"
+    "image": "/images/categoria-trans.webp"
   },
   {
     "id": "donna-cerca-donna",
     "name": "Donna cerca donna",
     "description": "Annunci di donne adulte interessate a nuove conoscenze con altre donne.",
-    "image": "/images/categoria-donna.webp"
+    "image": "/images/categoria-donna-donna.webp"
   },
   {
     "id": "uomo-cerca-uomo",
     "name": "Uomo cerca uomo",
     "description": "Annunci di uomini adulti interessati a nuove conoscenze con altri uomini.",
-    "image": "/images/categoria-uomo.webp"
+    "image": "/images/categoria-uomo-uomo.webp"
   },
   {
     "id": "coppie",
@@ -39,24 +39,24 @@
     "id": "massaggi",
     "name": "Massaggi",
     "description": "Annunci dedicati ai massaggi pubblicati dagli utenti nelle città disponibili.",
-    "image": "/images/categoria-donna.webp"
+    "image": "/images/categoria-massaggi.webp"
   },
   {
     "id": "accompagnatrici",
     "name": "Accompagnatrici",
     "description": "Annunci personali di accompagnatrici adulte, consultabili per città e disponibilità dichiarata.",
-    "image": "/images/categoria-donna.webp"
+    "image": "/images/categoria-accompagnatrici.webp"
   },
   {
     "id": "evento-festa",
     "name": "Eventi e feste",
     "description": "Proposte pubblicate dagli utenti per eventi, serate e occasioni di socialità tra adulti.",
-    "image": "/images/categoria-coppie.webp"
+    "image": "/images/categoria-eventi.webp"
   },
   {
     "id": "amicizia",
     "name": "Amicizia",
     "description": "Annunci per nuove amicizie e conoscenze, con ricerca locale nelle città italiane.",
-    "image": "/images/categoria-coppie.webp"
+    "image": "/images/categoria-amicizia.webp"
   }
 ]
