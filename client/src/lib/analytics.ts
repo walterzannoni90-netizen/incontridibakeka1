@@ -1,4 +1,5 @@
 import { supabase } from "./supabaseClient";
+import { hasAnalyticsConsent } from "./consent";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
@@ -69,6 +70,9 @@ function visitorId(): string {
 }
 
 export async function trackEvent(eventName: ConversionEvent, metadata: Record<string, unknown> = {}) {
+  // Analytics solo dopo consenso esplicito (banner cookie): prima della
+  // scelta, o con "solo necessari", nessun evento e nessun identificativo.
+  if (!hasAnalyticsConsent()) return;
   if (!SUPABASE_URL || !SUPABASE_KEY) return;
   try {
     const token = (await supabase?.auth.getSession())?.data.session?.access_token;
