@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, MapPin, Plus, ShieldCheck } from "lucide-react";
 import { slugify } from "@shared/data";
 import { CATEGORIES, getCategoryBySlug } from "@/data/categories";
 import { useRouter } from "@/hooks/useRouter";
 import { supabase } from "@/lib/supabaseClient";
+import {
+  ADS_PAGE_SIZE,
+  fetchPublicAdFacets,
+  searchPublicAds,
+  type AdFacet,
+  type PublicAd,
+} from "@/lib/ads-search";
 import RotatingPromoBanner from "@/components/RotatingPromoBanner";
 import {
   adPath,
@@ -14,23 +21,20 @@ import {
   setPageMetadata,
 } from "@/lib/seo";
 
-interface Ad {
-  id: string;
-  title: string;
-  description: string | null;
-  city: string;
-  category: string;
-  image: string | null;
-  images: string[] | null;
-  is_verified: boolean | null;
-  updated_at: string | null;
-  created_at: string | null;
-}
+/** Payload pubblico: phone/whatsapp non vengono mai richiesti qui. */
+type Ad = PublicAd;
 
 type LoadState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; ads: Ad[] };
+  | {
+      status: "ready";
+      ads: Ad[];
+      /** Totale esatto filtrato lato server. */
+      total: number;
+      page: number;
+      hasMore: boolean;
+    };
 
 /** Consigli pratici specifici per categoria, senza promesse sui risultati. */
 const CATEGORY_GUIDANCE: Record<string, string> = {
@@ -75,13 +79,28 @@ export default function CategoryPage() {
   const category = getCategoryBySlug(categorySlug);
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [retryKey, setRetryKey] = useState(0);
+  const [facets, setFacets] = useState<AdFacet[] | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+  const [cityFilter, setCityFilter] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
+  const requestRef = useRef(0);
 
-  const allAds = state.status === "ready" ? state.ads : [];
-  const categoryAds = category
-    ? allAds.filter((ad) => ad.category === category.id)
-    : [];
+  const hasFilters = Boolean(debouncedSearchTerm || cityFilter);
+  // Totale reale della categoria dai facet (categoria/città/date, senza
+  // contatti): resta corretto anche con ricerca e paginazione attive.
+  const categoryFacets = useMemo(
+    () =>
+      category && facets
+        ? facets.filter((facet) => facet.category === category.id)
+        : null,
+    [category, facets],
+  );
   const count =
-    state.status === "ready" && category ? categoryAds.length : undefined;
+    categoryFacets?.length ??
+    (state.status === "ready" && !hasFilters ? state.total : undefined);
+  const categoryAds = state.status === "ready" ? state.ads : [];
 
   useEffect(() => {
     if (category) {
@@ -104,63 +123,140 @@ export default function CategoryPage() {
     return () => document.getElementById("ld-category-breadcrumb")?.remove();
   }, [category, categorySlug, count]);
 
+  // Cambiando categoria i filtri di ricerca ripartono da zero.
+  useEffect(() => {
+    setSearchTerm("");
+    setDebouncedSearchTerm("");
+    setCityFilter(null);
+  }, [categorySlug]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setDebouncedSearchTerm(searchTerm.trim()),
+      300,
+    );
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
+
+  // Facet leggeri per conteggi/città/categorie collegate (niente contatti).
   useEffect(() => {
     let cancelled = false;
-    setState({ status: "loading" });
-    if (!supabase) {
-      setState({ status: "error" });
-      return;
-    }
-    supabase
-      .from("ads")
-      .select(
-        "id,title,description,city,category,image,images,is_verified,updated_at,created_at",
-      )
-      .eq("is_active", true)
-      .order("is_sponsored", { ascending: false })
-      .order("is_premium", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(500)
-      .then(({ data, error }) => {
-        if (cancelled) return;
-        if (error || !data) {
-          setState({ status: "error" });
-          return;
-        }
-        setState({ status: "ready", ads: data as Ad[] });
+    if (!supabase) return;
+    fetchPublicAdFacets(supabase)
+      .then((rows) => {
+        if (!cancelled) setFacets(rows);
+      })
+      .catch(() => {
+        // I conteggi accessori possono mancare: l'elenco resta la fonte
+        // principale e il totale SEO ricade sul count della query.
+        if (!cancelled) setFacets(null);
       });
     return () => {
       cancelled = true;
     };
-  }, [categorySlug, retryKey]);
+  }, [retryKey]);
+
+  // Ricerca server-side: categoria + parola chiave + città, prima pagina.
+  useEffect(() => {
+    const requestId = ++requestRef.current;
+    if (!category) {
+      setState({ status: "ready", ads: [], total: 0, page: 0, hasMore: false });
+      return;
+    }
+    if (!supabase) {
+      setState({ status: "error" });
+      return;
+    }
+    setState({ status: "loading" });
+    setLoadMoreError(false);
+    searchPublicAds(supabase, {
+      query: debouncedSearchTerm,
+      category: category.id,
+      city: cityFilter,
+      page: 0,
+      pageSize: ADS_PAGE_SIZE,
+    })
+      .then((result) => {
+        if (requestRef.current !== requestId) return;
+        setState({
+          status: "ready",
+          ads: result.ads,
+          total: result.total,
+          page: result.page,
+          hasMore: result.hasMore,
+        });
+      })
+      .catch(() => {
+        if (requestRef.current === requestId) setState({ status: "error" });
+      });
+  }, [category, debouncedSearchTerm, cityFilter, retryKey]);
+
+  const loadMore = async () => {
+    if (
+      loadingMore ||
+      state.status !== "ready" ||
+      !state.hasMore ||
+      !category ||
+      !supabase
+    ) {
+      return;
+    }
+    const requestId = requestRef.current;
+    setLoadingMore(true);
+    setLoadMoreError(false);
+    try {
+      const result = await searchPublicAds(supabase, {
+        query: debouncedSearchTerm,
+        category: category.id,
+        city: cityFilter,
+        page: state.page + 1,
+        pageSize: ADS_PAGE_SIZE,
+      });
+      if (requestRef.current !== requestId) return;
+      setState((prev) => {
+        if (prev.status !== "ready") return prev;
+        const seen = new Set(prev.ads.map((ad) => ad.id));
+        return {
+          status: "ready",
+          ads: [...prev.ads, ...result.ads.filter((ad) => !seen.has(ad.id))],
+          total: result.total,
+          page: result.page,
+          hasMore: result.hasMore,
+        };
+      });
+    } catch {
+      if (requestRef.current === requestId) setLoadMoreError(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const citiesHere = useMemo(() => {
     const counts = new Map<string, { name: string; count: number }>();
-    for (const ad of categoryAds) {
-      const slug = slugify(ad.city);
-      const entry = counts.get(slug) ?? { name: ad.city, count: 0 };
+    for (const facet of categoryFacets ?? []) {
+      if (!facet.city) continue;
+      const slug = slugify(facet.city);
+      const entry = counts.get(slug) ?? { name: facet.city, count: 0 };
       entry.count += 1;
       counts.set(slug, entry);
     }
     return [...counts.entries()].sort((a, b) => b[1].count - a[1].count);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, categorySlug]);
+  }, [categoryFacets]);
 
   const activeCategories = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const ad of allAds) {
-      if (ad.category === category?.id) continue;
-      counts.set(ad.category, (counts.get(ad.category) ?? 0) + 1);
+    for (const facet of facets ?? []) {
+      if (!facet.category || facet.category === category?.id) continue;
+      counts.set(facet.category, (counts.get(facet.category) ?? 0) + 1);
     }
     return CATEGORIES.filter((item) => counts.has(item.id)).map((item) => ({
       ...item,
       count: counts.get(item.id) ?? 0,
     }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, categorySlug]);
+  }, [facets, category]);
 
-  const latestUpdate = categoryAds
-    .map((ad) => ad.updated_at || ad.created_at)
+  const latestUpdate = (categoryFacets ?? [])
+    .map((facet) => facet.updated_at || facet.created_at)
     .filter(Boolean)
     .sort()
     .at(-1);
@@ -220,7 +316,7 @@ export default function CategoryPage() {
               </h1>
               <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
                 {category.description}{" "}
-                {state.status === "ready" && count
+                {count
                   ? `Al momento sono attivi ${count} ${count === 1 ? "annuncio" : "annunci"}${
                       citiesHere.length
                         ? ` in ${citiesHere.map(([, entry]) => entry.name).join(", ")}`
@@ -255,6 +351,50 @@ export default function CategoryPage() {
               </div>
             </section>
 
+            {(count || hasFilters) && (
+              <form
+                className="mt-8 grid gap-3 rounded-3xl border border-rose-500/30 bg-[#171010] p-4 sm:grid-cols-[1.4fr_1fr_auto] md:p-5"
+                role="search"
+                aria-label={`Cerca in ${category.name}`}
+                onSubmit={(event) => event.preventDefault()}
+              >
+                <div>
+                  <label htmlFor="category-filter-search" className="mb-1 block text-xs font-semibold text-rose-200">Parola chiave</label>
+                  <input
+                    id="category-filter-search"
+                    type="search"
+                    placeholder="Cerca nel titolo o nella descrizione…"
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
+                    className="h-10 w-full rounded-md border border-rose-500/30 bg-[#050303] px-3 text-sm text-[#fff8f0] placeholder:text-rose-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="category-filter-city" className="mb-1 block text-xs font-semibold text-rose-200">Città</label>
+                  <select
+                    id="category-filter-city"
+                    value={cityFilter ?? ""}
+                    onChange={(event) => setCityFilter(event.target.value || null)}
+                    className="h-10 w-full rounded-md border border-rose-500/30 bg-[#050303] px-3 text-sm text-[#fff8f0] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                  >
+                    <option value="">Tutte le città</option>
+                    {citiesHere.map(([, entry]) => (
+                      <option key={entry.name} value={entry.name}>{entry.name} ({entry.count})</option>
+                    ))}
+                  </select>
+                </div>
+                {hasFilters && (
+                  <button
+                    type="button"
+                    onClick={() => { setSearchTerm(""); setDebouncedSearchTerm(""); setCityFilter(null); }}
+                    className="self-end rounded-full border border-rose-500/30 px-4 py-2.5 text-sm font-bold text-rose-300 hover:border-rose-400"
+                  >
+                    Cancella filtri
+                  </button>
+                )}
+              </form>
+            )}
+
             {state.status === "loading" && (
               <p className="py-12 text-center text-muted-foreground" aria-live="polite">
                 Caricamento annunci {category.name}…
@@ -281,7 +421,7 @@ export default function CategoryPage() {
               </section>
             )}
 
-            {state.status === "ready" && count === 0 && (
+            {state.status === "ready" && count === 0 && !hasFilters && (
               <section className="mt-8 rounded-3xl border border-rose-500/20 bg-[#171010] p-6 shadow-sm md:p-8">
                 <h2 className="font-poppins text-2xl font-bold">
                   Ancora nessun annuncio attivo in {category.name}
@@ -323,11 +463,33 @@ export default function CategoryPage() {
               </section>
             )}
 
-            {state.status === "ready" && count ? (
+            {state.status === "ready" && hasFilters && state.total === 0 && (
+              <section className="mt-8 rounded-3xl border border-rose-500/20 bg-[#171010] p-6 text-center shadow-sm md:p-8">
+                <h2 className="font-poppins text-2xl font-bold">
+                  Nessun annuncio con questi filtri
+                </h2>
+                <p className="mx-auto mt-3 max-w-xl leading-relaxed text-muted-foreground">
+                  In {category.name} non ci sono annunci attivi che corrispondono
+                  alla ricerca. Prova ad allargarla o cancella i filtri.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { setSearchTerm(""); setDebouncedSearchTerm(""); setCityFilter(null); }}
+                  className="mt-5 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-rose-700"
+                >
+                  Mostra tutti gli annunci
+                </button>
+              </section>
+            )}
+
+            {state.status === "ready" && state.total > 0 ? (
               <>
                 <section className="mt-10">
                   <h2 className="mb-5 font-poppins text-2xl font-bold">
                     Annunci attivi: {category.name}
+                    <span className="ml-2 text-base font-semibold text-muted-foreground">
+                      {state.total} {state.total === 1 ? "risultato" : "risultati"}
+                    </span>
                   </h2>
                   <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {categoryAds.map((ad) => {
@@ -369,6 +531,23 @@ export default function CategoryPage() {
                       );
                     })}
                   </ul>
+                  {state.hasMore && (
+                    <div className="mt-8 text-center">
+                      <button
+                        type="button"
+                        onClick={loadMore}
+                        disabled={loadingMore}
+                        className="rounded-full border border-rose-500/30 bg-[#171010] px-6 py-2.5 text-sm font-bold text-rose-300 hover:border-rose-400 disabled:opacity-60"
+                      >
+                        {loadingMore ? "Caricamento…" : "Carica altri annunci"}
+                      </button>
+                      {loadMoreError && (
+                        <p className="mt-2 text-sm text-amber-300" role="alert">
+                          Caricamento non riuscito: riprova.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </section>
 
                 {citiesHere.length > 0 && (

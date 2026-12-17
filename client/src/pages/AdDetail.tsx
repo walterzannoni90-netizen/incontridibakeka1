@@ -5,6 +5,11 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabaseClient";
+import {
+  fetchAdContacts,
+  PUBLIC_AD_COLUMNS,
+  type AdContacts,
+} from "@/lib/ads-search";
 import { useRouter } from "@/hooks/useRouter";
 import SitePromoBanner from "@/components/SitePromoBanner";
 import { trackEvent } from "@/lib/analytics";
@@ -37,6 +42,7 @@ import {
   Palette,
   Maximize2,
   X,
+  Lock,
 } from "lucide-react";
 
 interface Ad {
@@ -50,8 +56,7 @@ interface Ad {
   image: string | null;
   images: string[] | null;
   price: string | null;
-  phone: string | null;
-  whatsapp: string | null;
+  // phone/whatsapp NON fanno parte del payload pubblico: vedi AdContacts.
   calls_only: boolean;
   is_active: boolean;
   is_premium: boolean;
@@ -77,7 +82,7 @@ interface Ad {
 }
 
 export default function AdDetail() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { navigate, currentPath } = useRouter();
   const [ad, setAd] = useState<Ad | null>(null);
   const [loading, setLoading] = useState(true);
@@ -87,6 +92,10 @@ export default function AdDetail() {
   const [currentImage, setCurrentImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [photoRevealed, setPhotoRevealed] = useState(false);
+  // Contatti: caricati a parte, solo per utenti autenticati.
+  const [contacts, setContacts] = useState<AdContacts | null>(null);
+  const [contactsLoading, setContactsLoading] = useState(false);
+  const [contactsUnavailable, setContactsUnavailable] = useState(false);
 
   const adId = currentPath.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)?.[0] || "";
 
@@ -100,7 +109,7 @@ export default function AdDetail() {
       setLoading(true);
       const { data, error } = await client
         .from("ads")
-        .select("*")
+        .select(PUBLIC_AD_COLUMNS)
         .eq("id", adId)
         .eq("is_active", true)
         .single();
@@ -116,6 +125,33 @@ export default function AdDetail() {
   useEffect(() => {
     loadAd();
   }, [loadAd]);
+
+  // Fetch separata e autenticata dei contatti: da anonimo non viene
+  // proprio fatta, e in pagina restano solo i recapiti mascherati.
+  // Se la RLS nega le colonne, si ricade sui contatti mascherati.
+  useEffect(() => {
+    let cancelled = false;
+    setContacts(null);
+    setContactsUnavailable(false);
+    if (!user || !adId || !supabase) {
+      setContactsLoading(false);
+      return;
+    }
+    setContactsLoading(true);
+    fetchAdContacts(supabase, adId)
+      .then((result) => {
+        if (!cancelled) setContacts(result);
+      })
+      .catch(() => {
+        if (!cancelled) setContactsUnavailable(true);
+      })
+      .finally(() => {
+        if (!cancelled) setContactsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, adId]);
 
   useEffect(() => {
     setPhotoRevealed(false);
@@ -476,8 +512,37 @@ export default function AdDetail() {
               </div>
             )}
              {/* Pulsanti contatto migliorati */}
-            <div className="sticky bottom-3 z-10 flex gap-3 rounded-2xl border border-border/70 bg-background/90 p-2 mb-6 shadow-xl backdrop-blur-xl lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
-              {ad.whatsapp && (
+            <div className="sticky bottom-3 z-10 flex flex-wrap gap-3 rounded-2xl border border-border/70 bg-background/90 p-2 mb-6 shadow-xl backdrop-blur-xl lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+              {(authLoading || (user && contactsLoading)) && (
+                <Button className="flex-1 gap-2" disabled>
+                  <Lock className="w-4 h-4" />
+                  Caricamento contatti…
+                </Button>
+              )}
+              {!authLoading && !user && (
+                <>
+                  <div
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-muted/50 px-4 py-2.5 text-sm font-semibold text-muted-foreground"
+                    aria-label="Contatti nascosti: accedi per vederli"
+                  >
+                    <Lock className="w-4 h-4" />
+                    Telefono / WhatsApp ••• ••• •••
+                  </div>
+                  <Button
+                    className="flex-1 gap-2 bg-green-600 hover:bg-green-700 shadow-lg shadow-green-600/20"
+                    onClick={() => navigate("/?action=login")}
+                  >
+                    Accedi per vedere i contatti
+                  </Button>
+                </>
+              )}
+              {user && !contactsLoading && contactsUnavailable && (
+                <div className="flex w-full items-center justify-center gap-2 rounded-xl bg-muted/50 px-4 py-3 text-center text-sm text-muted-foreground">
+                  <Lock className="w-4 h-4" />
+                  Contatti ••• ••• ••• non disponibili al momento: usa i messaggi in piattaforma.
+                </div>
+              )}
+              {user && contacts?.whatsapp && (
                 <Button
                   variant={ad.calls_only ? "outline" : "default"}
                   className={`flex-1 gap-2 shadow-lg transition-all duration-200 hover:scale-[1.02] ${
@@ -488,7 +553,7 @@ export default function AdDetail() {
                   asChild
                 >
                   <a
-                    href={`https://wa.me/${ad.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Ciao :) Ho visto il tuo profilo su incontridibakeka.com e mi hai incuriosito/a. Mi presento, sono una persona genuina in cerca di bei momenti. Se ti va, possiamo scambiare due chiacchiere e vedere se c'è feeling. Ti aspetto!`)}`}
+                    href={`https://wa.me/${contacts.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Ciao :) Ho visto il tuo profilo su incontridibakeka.com e mi hai incuriosito/a. Mi presento, sono una persona genuina in cerca di bei momenti. Se ti va, possiamo scambiare due chiacchiere e vedere se c'è feeling. Ti aspetto!`)}`}
                     target="_blank" rel="noopener noreferrer"
                     onClick={() => trackContact("whatsapp")}
                   >
@@ -497,9 +562,9 @@ export default function AdDetail() {
                   </a>
                 </Button>
               )}
-              {(ad.phone || ad.whatsapp) && (
+              {user && (contacts?.phone || contacts?.whatsapp) && (
                 <Button className="flex-1 gap-2 bg-green-600 hover:bg-green-700 shadow-lg shadow-green-600/20 transition-all duration-200 hover:scale-[1.02]" asChild>
-                  <a href={`tel:${ad.phone || ad.whatsapp}`} onClick={() => trackContact("phone")}>
+                  <a href={`tel:${contacts.phone || contacts.whatsapp}`} onClick={() => trackContact("phone")}>
                     <Phone className="w-4 h-4" />
                     Chiama
                   </a>
@@ -549,7 +614,12 @@ export default function AdDetail() {
                   Contatta
                 </Button>
               )}
-              {!ad.phone && !ad.whatsapp && !(ad.user_id && user && user.id !== ad.user_id) && (
+              {user &&
+                !contactsLoading &&
+                !contactsUnavailable &&
+                !contacts?.phone &&
+                !contacts?.whatsapp &&
+                !(ad.user_id && user.id !== ad.user_id) && (
                 <div className="w-full text-center text-sm text-muted-foreground bg-muted/50 rounded-xl py-4">
                   {ad.user_id && user && user.id === ad.user_id ? "Aggiungi un numero nell'editor annuncio" : "Nessun contatto disponibile per questo annuncio"}
                 </div>

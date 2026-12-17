@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, MapPin, Plus, ShieldCheck } from "lucide-react";
 import { ITALIAN_CITIES, slugify } from "@shared/data";
 import { CATEGORIES } from "@/data/categories";
 import { useRouter } from "@/hooks/useRouter";
 import { supabase } from "@/lib/supabaseClient";
+import {
+  ADS_PAGE_SIZE,
+  fetchPublicAdFacets,
+  searchPublicAds,
+  type AdFacet,
+  type PublicAd,
+} from "@/lib/ads-search";
 import RotatingPromoBanner from "@/components/RotatingPromoBanner";
 import {
   adPath,
@@ -13,23 +20,20 @@ import {
   setPageMetadata,
 } from "@/lib/seo";
 
-interface Ad {
-  id: string;
-  title: string;
-  description: string | null;
-  city: string;
-  category: string;
-  image: string | null;
-  images: string[] | null;
-  is_verified: boolean | null;
-  updated_at: string | null;
-  created_at: string | null;
-}
+/** Payload pubblico: phone/whatsapp non vengono mai richiesti qui. */
+type Ad = PublicAd;
 
 type LoadState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; ads: Ad[] };
+  | {
+      status: "ready";
+      ads: Ad[];
+      /** Totale esatto filtrato lato server. */
+      total: number;
+      page: number;
+      hasMore: boolean;
+    };
 
 function categoryName(id: string): string {
   return CATEGORIES.find((category) => category.id === id)?.name ?? id;
@@ -62,13 +66,36 @@ export default function CityPage() {
   const knownCity = ITALIAN_CITIES.find((city) => slugify(city) === citySlug);
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [retryKey, setRetryKey] = useState(0);
+  const [facets, setFacets] = useState<AdFacet[] | null>(null);
+  const [facetsSettled, setFacetsSettled] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
+  const requestRef = useRef(0);
 
-  const allAds = state.status === "ready" ? state.ads : [];
-  const cityAds = allAds.filter((ad) => slugify(ad.city) === citySlug);
-  // Nome reale dalla lista città o dagli annunci; lo slug è solo un fallback.
-  const cityName =
-    knownCity ?? cityAds[0]?.city ?? displayNameFromSlug(citySlug);
-  const count = state.status === "ready" ? cityAds.length : undefined;
+  const hasFilters = Boolean(debouncedSearchTerm || categoryFilter);
+  // Facet leggeri (categoria/città/date, senza contatti) per conteggi e
+  // per risolvere il nome città reale da uno slug non in elenco.
+  const cityFacets = useMemo(
+    () =>
+      facets
+        ? facets.filter((facet) => facet.city && slugify(facet.city) === citySlug)
+        : null,
+    [facets, citySlug],
+  );
+  const facetCityName = cityFacets?.[0]?.city ?? undefined;
+  // Nome reale dalla lista città o dai facet; lo slug è solo un fallback.
+  const cityName = knownCity ?? facetCityName ?? displayNameFromSlug(citySlug);
+  // Per città fuori elenco aspettiamo i facet, così la query usa il nome
+  // esatto salvato (accenti/apostrofi) invece dello slug ricostruito.
+  const queryCity =
+    knownCity ?? facetCityName ?? (facetsSettled ? cityName : null);
+  const count =
+    cityFacets?.length ??
+    (state.status === "ready" && !hasFilters ? state.total : undefined);
+  const cityAds = state.status === "ready" ? state.ads : [];
 
   // Title stabile fin da subito; robots/description si aggiornano col
   // conteggio reale senza cambiare il title.
@@ -87,60 +114,143 @@ export default function CityPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [citySlug, count]);
 
+  // Cambiando città i filtri di ricerca ripartono da zero.
+  useEffect(() => {
+    setSearchTerm("");
+    setDebouncedSearchTerm("");
+    setCategoryFilter(null);
+  }, [citySlug]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setDebouncedSearchTerm(searchTerm.trim()),
+      300,
+    );
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
+
+  // Facet leggeri per conteggi/categorie/città collegate (niente contatti).
   useEffect(() => {
     let cancelled = false;
-    setState({ status: "loading" });
     if (!supabase) {
-      setState({ status: "error" });
+      setFacetsSettled(true);
       return;
     }
-    supabase
-      .from("ads")
-      .select(
-        "id,title,description,city,category,image,images,is_verified,updated_at,created_at",
-      )
-      .eq("is_active", true)
-      .order("is_sponsored", { ascending: false })
-      .order("is_premium", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(500)
-      .then(({ data, error }) => {
-        if (cancelled) return;
-        if (error || !data) {
-          setState({ status: "error" });
-          return;
-        }
-        setState({ status: "ready", ads: data as Ad[] });
+    fetchPublicAdFacets(supabase)
+      .then((rows) => {
+        if (!cancelled) setFacets(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setFacets(null);
+      })
+      .finally(() => {
+        if (!cancelled) setFacetsSettled(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [citySlug, retryKey]);
+  }, [retryKey]);
+
+  // Ricerca server-side: città + parola chiave + categoria, prima pagina.
+  useEffect(() => {
+    const requestId = ++requestRef.current;
+    if (!supabase) {
+      setState({ status: "error" });
+      return;
+    }
+    if (!queryCity) {
+      // Città fuori elenco: aspettiamo i facet per il nome esatto.
+      setState({ status: "loading" });
+      return;
+    }
+    setState({ status: "loading" });
+    setLoadMoreError(false);
+    searchPublicAds(supabase, {
+      query: debouncedSearchTerm,
+      category: categoryFilter,
+      city: queryCity,
+      page: 0,
+      pageSize: ADS_PAGE_SIZE,
+    })
+      .then((result) => {
+        if (requestRef.current !== requestId) return;
+        setState({
+          status: "ready",
+          ads: result.ads,
+          total: result.total,
+          page: result.page,
+          hasMore: result.hasMore,
+        });
+      })
+      .catch(() => {
+        if (requestRef.current === requestId) setState({ status: "error" });
+      });
+  }, [queryCity, debouncedSearchTerm, categoryFilter, retryKey]);
+
+  const loadMore = async () => {
+    if (
+      loadingMore ||
+      state.status !== "ready" ||
+      !state.hasMore ||
+      !queryCity ||
+      !supabase
+    ) {
+      return;
+    }
+    const requestId = requestRef.current;
+    setLoadingMore(true);
+    setLoadMoreError(false);
+    try {
+      const result = await searchPublicAds(supabase, {
+        query: debouncedSearchTerm,
+        category: categoryFilter,
+        city: queryCity,
+        page: state.page + 1,
+        pageSize: ADS_PAGE_SIZE,
+      });
+      if (requestRef.current !== requestId) return;
+      setState((prev) => {
+        if (prev.status !== "ready") return prev;
+        const seen = new Set(prev.ads.map((ad) => ad.id));
+        return {
+          status: "ready",
+          ads: [...prev.ads, ...result.ads.filter((ad) => !seen.has(ad.id))],
+          total: result.total,
+          page: result.page,
+          hasMore: result.hasMore,
+        };
+      });
+    } catch {
+      if (requestRef.current === requestId) setLoadMoreError(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const categoriesHere = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const ad of cityAds) {
-      counts.set(ad.category, (counts.get(ad.category) ?? 0) + 1);
+    for (const facet of cityFacets ?? []) {
+      if (!facet.category) continue;
+      counts.set(facet.category, (counts.get(facet.category) ?? 0) + 1);
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, citySlug]);
+  }, [cityFacets]);
 
   const otherCities = useMemo(() => {
     const counts = new Map<string, { name: string; count: number }>();
-    for (const ad of allAds) {
-      const slug = slugify(ad.city);
+    for (const facet of facets ?? []) {
+      if (!facet.city) continue;
+      const slug = slugify(facet.city);
       if (slug === citySlug) continue;
-      const entry = counts.get(slug) ?? { name: ad.city, count: 0 };
+      const entry = counts.get(slug) ?? { name: facet.city, count: 0 };
       entry.count += 1;
       counts.set(slug, entry);
     }
     return [...counts.entries()].sort((a, b) => b[1].count - a[1].count);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, citySlug]);
+  }, [facets, citySlug]);
 
-  const latestUpdate = cityAds
-    .map((ad) => ad.updated_at || ad.created_at)
+  const latestUpdate = (cityFacets ?? [])
+    .map((facet) => facet.updated_at || facet.created_at)
     .filter(Boolean)
     .sort()
     .at(-1);
@@ -179,7 +289,7 @@ export default function CityPage() {
           <h1 className="font-poppins text-3xl font-bold leading-tight md:text-5xl">
             Incontri a {cityName}
           </h1>
-          {state.status === "ready" && count ? (
+          {count ? (
             <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
               In questa pagina trovi {count}{" "}
               {count === 1 ? "annuncio personale attivo" : "annunci personali attivi"}{" "}
@@ -218,6 +328,50 @@ export default function CityPage() {
           </div>
         </section>
 
+        {(count || hasFilters) && (
+          <form
+            className="mt-8 grid gap-3 rounded-3xl border border-rose-500/30 bg-[#171010] p-4 sm:grid-cols-[1.4fr_1fr_auto] md:p-5"
+            role="search"
+            aria-label={`Cerca annunci a ${cityName}`}
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <div>
+              <label htmlFor="city-filter-search" className="mb-1 block text-xs font-semibold text-rose-200">Parola chiave</label>
+              <input
+                id="city-filter-search"
+                type="search"
+                placeholder="Cerca nel titolo o nella descrizione…"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                className="h-10 w-full rounded-md border border-rose-500/30 bg-[#050303] px-3 text-sm text-[#fff8f0] placeholder:text-rose-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              />
+            </div>
+            <div>
+              <label htmlFor="city-filter-category" className="mb-1 block text-xs font-semibold text-rose-200">Categoria</label>
+              <select
+                id="city-filter-category"
+                value={categoryFilter ?? ""}
+                onChange={(event) => setCategoryFilter(event.target.value || null)}
+                className="h-10 w-full rounded-md border border-rose-500/30 bg-[#050303] px-3 text-sm text-[#fff8f0] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              >
+                <option value="">Tutte le categorie</option>
+                {categoriesHere.map(([id, categoryCount]) => (
+                  <option key={id} value={id}>{categoryName(id)} ({categoryCount})</option>
+                ))}
+              </select>
+            </div>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => { setSearchTerm(""); setDebouncedSearchTerm(""); setCategoryFilter(null); }}
+                className="self-end rounded-full border border-rose-500/30 px-4 py-2.5 text-sm font-bold text-rose-300 hover:border-rose-400"
+              >
+                Cancella filtri
+              </button>
+            )}
+          </form>
+        )}
+
         {state.status === "loading" && (
           <p className="py-12 text-center text-muted-foreground" aria-live="polite">
             Caricamento annunci a {cityName}…
@@ -244,7 +398,7 @@ export default function CityPage() {
           </section>
         )}
 
-        {state.status === "ready" && count === 0 && (
+        {state.status === "ready" && count === 0 && !hasFilters && (
           <section className="mt-8 rounded-3xl border border-rose-500/20 bg-[#171010] p-6 shadow-sm md:p-8">
             <h2 className="font-poppins text-2xl font-bold">
               Ancora nessun annuncio attivo a {cityName}
@@ -286,11 +440,33 @@ export default function CityPage() {
           </section>
         )}
 
-        {state.status === "ready" && count ? (
+        {state.status === "ready" && hasFilters && state.total === 0 && (
+          <section className="mt-8 rounded-3xl border border-rose-500/20 bg-[#171010] p-6 text-center shadow-sm md:p-8">
+            <h2 className="font-poppins text-2xl font-bold">
+              Nessun annuncio con questi filtri
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl leading-relaxed text-muted-foreground">
+              A {cityName} non ci sono annunci attivi che corrispondono alla
+              ricerca. Prova ad allargarla o cancella i filtri.
+            </p>
+            <button
+              type="button"
+              onClick={() => { setSearchTerm(""); setDebouncedSearchTerm(""); setCategoryFilter(null); }}
+              className="mt-5 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-rose-700"
+            >
+              Mostra tutti gli annunci
+            </button>
+          </section>
+        )}
+
+        {state.status === "ready" && state.total > 0 ? (
           <>
             <section className="mt-10">
               <h2 className="mb-5 font-poppins text-2xl font-bold">
                 Annunci attivi a {cityName}
+                <span className="ml-2 text-base font-semibold text-muted-foreground">
+                  {state.total} {state.total === 1 ? "risultato" : "risultati"}
+                </span>
               </h2>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {cityAds.map((ad) => {
@@ -332,6 +508,23 @@ export default function CityPage() {
                   );
                 })}
               </ul>
+              {state.hasMore && (
+                <div className="mt-8 text-center">
+                  <button
+                    type="button"
+                    onClick={loadMore}
+                    disabled={loadingMore}
+                    className="rounded-full border border-rose-500/30 bg-[#171010] px-6 py-2.5 text-sm font-bold text-rose-300 hover:border-rose-400 disabled:opacity-60"
+                  >
+                    {loadingMore ? "Caricamento…" : "Carica altri annunci"}
+                  </button>
+                  {loadMoreError && (
+                    <p className="mt-2 text-sm text-amber-300" role="alert">
+                      Caricamento non riuscito: riprova.
+                    </p>
+                  )}
+                </div>
+              )}
             </section>
 
             {categoriesHere.length > 0 && (

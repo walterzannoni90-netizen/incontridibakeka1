@@ -9,12 +9,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { useStripe } from "@/hooks/useStripe";
 import { supabase } from "@/lib/supabaseClient";
 import { purchaseBoost } from "@/lib/boost";
+import { fetchPublicAdFacets, searchPublicAds } from "@/lib/ads-search";
 import { useTheme } from "@/contexts/ThemeContext";
 import { ITALIAN_CITIES, COUNTRIES, slugify } from "@shared/data";
 import { Heart, MapPin, Star, Search, LogOut, LogIn, Menu, X, Plus, ChevronDown, MessageCircle, Moon, Sun, Bookmark, Shield, Eye, Sparkles, ImagePlus, Lock, Loader2, Clock, Calendar, Crown, Package, TrendingUp, CheckCircle2, Coins, Instagram } from "lucide-react";
 import RotatingPromoBanner from "@/components/RotatingPromoBanner";
 import SafetyGuidePromo from "@/components/SafetyGuidePromo";
 import { trackEvent } from "@/lib/analytics";
+import { openCookiePreferences } from "@/lib/consent";
 import BoostConfirmDialog, { type PendingBoost } from "@/components/BoostConfirmDialog";
 import { CATEGORIES } from "@/data/categories";
 import { setPageMetadata } from "@/lib/seo";
@@ -57,8 +59,6 @@ interface Ad {
   images?: string[];
   category: string;
   price?: string;
-  phone?: string;
-  whatsapp?: string;
   rating: number;
   review_count: number;
   is_premium: boolean;
@@ -114,7 +114,14 @@ export default function Home({
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  // Totale esatto dei risultati filtrati lato server (non la pagina caricata).
+  const [totalResults, setTotalResults] = useState(0);
+  const [adsPage, setAdsPage] = useState(0);
+  const [adsError, setAdsError] = useState(false);
+  const [adsReloadKey, setAdsReloadKey] = useState(0);
+  const adsRequestRef = useRef(0);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(initialCategory || null);
   const [authModal, setAuthModal] = useState<"login" | "register" | "forgot" | null>(null);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -160,8 +167,8 @@ export default function Home({
   const [selectedCountry, setSelectedCountry] = useState("IT");
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
-  const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [infoModal, setInfoModal] = useState<string | null>(null);
+  const [registerConsent, setRegisterConsent] = useState(false);
   const [savedAds, setSavedAds] = useState<string[]>([]);
   // Statistiche personali per la dashboard
   const [myStats, setMyStats] = useState({ adsCount: 0, boostedCount: 0 });
@@ -174,11 +181,8 @@ export default function Home({
   const currentUserId = currentUser?.id;
 
   useEffect(() => {
-    loadAds(true);
     handlePaymentResult();
-    if (!localStorage.getItem("ageAccepted")) {
-      setShowDisclaimer(true);
-    }
+    // L'age gate 18+ è globale (App.tsx): qui non serve più il disclaimer locale.
     setSavedAds(JSON.parse(localStorage.getItem("savedAds") || "[]"));
     // Questa inizializzazione deve essere eseguita una sola volta al mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -188,10 +192,8 @@ export default function Home({
   useEffect(() => {
     if (!SUPABASE_CONFIGURED || !supabase) { setCountsLoaded(true); return; }
     (async () => {
-      const { data } = await supabase
-        .from("ads")
-        .select("category, city")
-        .eq("is_active", true);
+      // Solo categoria/città per i conteggi: mai contatti, paginato a blocchi.
+      const data = await fetchPublicAdFacets(supabase).catch(() => null);
       if (!data) { setCountsLoaded(true); return; }
       const counts = data.reduce<Record<string, number>>((result, row) => {
         if (row.category) result[row.category] = (result[row.category] ?? 0) + 1;
@@ -289,44 +291,88 @@ export default function Home({
     alert("Pagamento riuscito! I crediti sono stati aggiunti.");
   };
 
-  const loadAds = async (reset = false) => {
-    if (!SUPABASE_CONFIGURED) {
+  // Debounce della parola chiave: la ricerca avviene sul server, non
+  // filtrando in locale la prima pagina scaricata.
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setDebouncedSearchTerm(searchTerm.trim()),
+      300,
+    );
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
+
+  // Ricerca server-side: filtri (parola chiave/categoria/città) e prima
+  // pagina arrivano da Supabase; le colonne pubbliche escludono i contatti.
+  useEffect(() => {
+    const requestId = ++adsRequestRef.current;
+    if (!SUPABASE_CONFIGURED || !supabase) {
       setAds(DEMO_ADS);
+      setTotalResults(0);
+      setHasMore(false);
       setLoading(false);
       return;
     }
+    setLoading(true);
+    setAdsError(false);
+    searchPublicAds(supabase, {
+      query: debouncedSearchTerm,
+      category: categoryFilter,
+      city: selectedCity,
+      page: 0,
+      pageSize: PAGE_SIZE,
+    })
+      .then((result) => {
+        if (adsRequestRef.current !== requestId) return;
+        setAds(result.ads as unknown as Ad[]);
+        setTotalResults(result.total);
+        setAdsPage(result.page);
+        setHasMore(result.hasMore);
+      })
+      .catch((error) => {
+        if (adsRequestRef.current !== requestId) return;
+        console.error("Errore caricamento annunci:", error);
+        setAds([]);
+        setTotalResults(0);
+        setHasMore(false);
+        setAdsError(true);
+      })
+      .finally(() => {
+        if (adsRequestRef.current === requestId) setLoading(false);
+      });
+  }, [debouncedSearchTerm, categoryFilter, selectedCity, adsReloadKey]);
+
+  const loadMore = async () => {
+    if (loadingMore || loading || !hasMore || !supabase) return;
+    const requestId = adsRequestRef.current;
+    const nextPage = adsPage + 1;
+    setLoadingMore(true);
     try {
-      const offset = reset ? 0 : ads.length;
-      const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/ads?select=*&is_active=eq.true&order=is_sponsored.desc,is_premium.desc,created_at.desc&limit=${PAGE_SIZE}&offset=${offset}`,
-        {
-          headers: {
-            apikey: SUPABASE_KEY,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      const data = await response.json();
-      const fetched: Ad[] = data && data.length > 0 ? data : [];
-      if (reset) {
-        setAds(fetched.length > 0 ? fetched : DEMO_ADS);
-      } else {
-        setAds((prev) => [...prev, ...fetched]);
-      }
-      setHasMore(fetched.length === PAGE_SIZE);
+      const result = await searchPublicAds(supabase, {
+        query: debouncedSearchTerm,
+        category: categoryFilter,
+        city: selectedCity,
+        page: nextPage,
+        pageSize: PAGE_SIZE,
+      });
+      // Se nel frattempo i filtri sono cambiati, la pagina è obsoleta.
+      if (adsRequestRef.current !== requestId) return;
+      setAds((prev) => {
+        const seen = new Set(prev.map((ad) => ad.id));
+        const fresh = (result.ads as unknown as Ad[]).filter(
+          (ad) => !seen.has(ad.id),
+        );
+        return [...prev, ...fresh];
+      });
+      setTotalResults(result.total);
+      setAdsPage(result.page);
+      setHasMore(result.hasMore);
+      setAdsError(false);
     } catch (error) {
       console.error("Errore caricamento annunci:", error);
-      if (reset) setAds(DEMO_ADS);
+      setAdsError(true);
     } finally {
-      setLoading(false);
       setLoadingMore(false);
     }
-  };
-
-  const loadMore = () => {
-    if (loadingMore || !hasMore) return;
-    setLoadingMore(true);
-    loadAds(false);
   };
 
   // Carica le foto su Supabase Storage (bucket 'ads') e ritorna gli URL pubblici
@@ -422,7 +468,13 @@ export default function Home({
   }, [currentUser, checkDailyLimit, dailyLimit, hasPaid]);
 
   useEffect(() => {
-    const publishIntent = new URLSearchParams(window.location.search).get("action") === "publish";
+    const action = new URLSearchParams(window.location.search).get("action");
+    if (action === "login" && !initialPublishHandled.current) {
+      if (!currentUser) setAuthModal("login");
+      else initialPublishHandled.current = true;
+      return;
+    }
+    const publishIntent = action === "publish";
     if (!publishIntent || initialPublishHandled.current) return;
     if (!currentUser) {
       setAuthModal("register");
@@ -473,6 +525,10 @@ export default function Home({
       alert("Compila tutti i campi richiesti.");
       return;
     }
+    if (authModal === "register" && !registerConsent) {
+      alert("Per registrarti devi dichiarare di avere almeno 18 anni e accettare Termini e Privacy Policy.");
+      return;
+    }
 
     setBusy(true);
     try {
@@ -485,6 +541,7 @@ export default function Home({
       }
       setAuthModal(null);
       setAuthForm({ name: "", email: "", password: "" });
+      setRegisterConsent(false);
     } catch (error) {
       alert(error instanceof Error ? error.message : "Accesso non riuscito.");
     } finally {
@@ -629,7 +686,7 @@ export default function Home({
       setVetrinaDuration(1);
       setVetrinaStartAt("");
       setLimitMessage(null);
-      await loadAds(true);
+      setAdsReloadKey((key) => key + 1);
       void trackEvent("ad_publish", { category: publishForm.category, city: publishForm.city });
       setSuccessModal({ title: publishForm.title, vetrina: vetrinaApplied });
       setPublishBoostConfirm(null);
@@ -654,17 +711,7 @@ export default function Home({
     setInfoModal(type);
   };
 
-  const filteredAds = ads.filter((ad) => {
-    const query = searchTerm.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      [ad.title, ad.description, ad.city, ad.category].some((value) =>
-        String(value || "").toLowerCase().includes(query)
-      );
-    const matchesCategory = !categoryFilter || ad.category === categoryFilter;
-    const matchesCity = !selectedCity || ad.city?.toLowerCase() === selectedCity.toLowerCase();
-    return matchesSearch && matchesCategory && matchesCity;
-  });
+  // Gli annunci in `ads` sono già filtrati e paginati dal server.
   const activeFooterCities = ITALIAN_CITIES.filter((city) => (cityCounts[city] ?? 0) > 0)
     .sort((a, b) => (cityCounts[b] ?? 0) - (cityCounts[a] ?? 0));
   // Con conteggi reali disponibili mostriamo solo le città con annunci;
@@ -674,7 +721,7 @@ export default function Home({
   const sortedCategories = [...CATEGORIES].sort((a, b) => (categoryCounts[b.id] ?? 0) - (categoryCounts[a.id] ?? 0));
   const totalActiveAds = Object.values(cityCounts).reduce((sum, n) => sum + n, 0);
   const hasActiveFilters = Boolean(searchTerm || categoryFilter || selectedCity);
-  const resetFilters = () => { setSearchTerm(""); setCategoryFilter(null); setSelectedCity(null); };
+  const resetFilters = () => { setSearchTerm(""); setDebouncedSearchTerm(""); setCategoryFilter(null); setSelectedCity(null); };
   const currentCategory = CATEGORIES.find((category) => category.id === categoryFilter);
   const marketingHeading = selectedCity
     ? `Annunci personali a ${selectedCity}`
@@ -689,50 +736,11 @@ export default function Home({
 
   const INFO_CONTENT: Record<string, { title: string; body: string }> = {
     "chi-siamo": { title: "Chi Siamo", body: "Incontri di Bakeka è una piattaforma italiana per annunci personali tra adulti. Offriamo strumenti per pubblicare, cercare, contattare e segnalare contenuti, con attenzione a privacy e sicurezza." },
-    "contatti": { title: "Contatti", body: "Per qualsiasi domanda o supporto, scrivici a: supporto@incontridibakeka.it\n\nPer segnalazioni di abuso o contenuti inappropriati, utilizza il pulsante 'Segnala' presente in ogni annuncio." },
     "blog": { title: "Blog", body: "Nel blog trovi guide su sicurezza negli incontri, privacy e consigli pratici per scrivere annunci chiari e rispettosi. Lo trovi nella sezione Blog del sito." },
-    "termini": { title: "Termini e Condizioni", body: "1. Il sito e destinato esclusivamente a maggiori di 18 anni.\n2. Tutti gli annunci devono rispettare le leggi italiane.\n3. E vietato pubblicare contenuti illegali, offensivi o non consensuali.\n4. La piattaforma non si rende responsabile degli incontri tra utenti.\n5. Ogni utente e responsabile dei propri annunci e comportamenti.\n6. I crediti acquistati non sono rimborsabili.\n7. La pubblicazione di annunci falsi comporta ban permanente." },
-    "privacy": { title: "Privacy Policy", body: "1. I tuoi dati personali sono protetti secondo il GDPR (Regolamento UE 2016/679).\n2. Non condividiamo i tuoi dati con terzi senza consenso.\n3. Le informazioni di contatto sono visibili solo agli utenti autenticati.\n4. Puoi richiedere la cancellazione del tuo account in qualsiasi momento.\n5. Utilizziamo cookie tecnici per il funzionamento del sito.\n6. I messaggi tra utenti avvengono all'interno della piattaforma." },
-    "cookie": { title: "Cookie Policy", body: "1. Utilizziamo cookie tecnici necessari per il funzionamento del sito (sessione, autenticazione).\n2. Utilizziamo cookie analitici anonimi per migliorare il servizio.\n3. Non vendiamo i dati dei cookie a terzi.\n4. Puoi gestire le tue preferenze cookie dalle impostazioni del browser.\n5. Continuando a navigare accetti l'uso dei cookie." },
   };
 
   return (
     <div className="min-h-screen bg-background">
-      {/* 18+ DISCLAIMER */}
-      {showDisclaimer && (
-        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-[#171010] dark:bg-card rounded-2xl max-w-md w-full p-6 md:p-8 text-center shadow-2xl">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-destructive/10 flex items-center justify-center">
-              <span className="text-3xl font-bold text-destructive">18+</span>
-            </div>
-            <h2 className="text-xl font-bold mb-3 font-poppins">Avviso di Eta</h2>
-            <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-              Questo sito contiene contenuti destinati esclusivamente a un pubblico adulto. Accedendo dichiari di avere almeno 18 anni e di accettare i nostri Termini e Condizioni d'uso.
-            </p>
-            <div className="flex flex-col gap-3">
-              <Button
-                className="w-full"
-                onClick={() => {
-                  localStorage.setItem("ageAccepted", "true");
-                  setShowDisclaimer(false);
-                }}
-              >
-                ACCETTO
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  window.location.href = "https://www.google.com";
-                }}
-              >
-                Rifiuto
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* NAVBAR */}
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#050303]/85 shadow-[0_8px_30px_rgba(69,10,10,0.08)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
         <div className="container flex items-center justify-between h-16">
@@ -1219,7 +1227,7 @@ export default function Home({
                   {loading
                     ? "Caricamento annunci…"
                     : hasActiveFilters
-                      ? `${filteredAds.length} ${filteredAds.length === 1 ? "risultato" : "risultati"}${categoryFilter ? ` in ${CATEGORIES.find((c) => c.id === categoryFilter)?.name}` : ""}${selectedCity ? ` a ${selectedCity}` : ""}${searchTerm.trim() ? ` per “${searchTerm.trim()}”` : ""}`
+                      ? `${totalResults} ${totalResults === 1 ? "risultato" : "risultati"}${categoryFilter ? ` in ${CATEGORIES.find((c) => c.id === categoryFilter)?.name}` : ""}${selectedCity ? ` a ${selectedCity}` : ""}${searchTerm.trim() ? ` per “${searchTerm.trim()}”` : ""}`
                       : countsLoaded
                         ? `${totalActiveAds} ${totalActiveAds === 1 ? "annuncio attivo" : "annunci attivi"} in totale · numeri reali, aggiornati dalla bacheca`
                         : "Annunci pubblicati dagli utenti"}
@@ -1311,23 +1319,35 @@ export default function Home({
                   </div>
                 ))}
               </div>
-            ) : filteredAds.length === 0 ? (
+            ) : ads.length === 0 ? (
               <div className="mx-auto max-w-xl rounded-3xl border border-dashed border-border bg-muted/20 px-5 py-12 text-center md:py-16">
                 <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
                   <Search className="h-6 w-6" />
                 </div>
                 <h3 className="font-poppins text-xl font-bold text-foreground">
-                  {hasActiveFilters ? "Nessun annuncio con questi filtri" : "La bacheca è ancora vuota"}
+                  {adsError
+                    ? "Annunci momentaneamente non disponibili"
+                    : hasActiveFilters
+                      ? "Nessun annuncio con questi filtri"
+                      : "La bacheca è ancora vuota"}
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-                  {hasActiveFilters
-                    ? "Prova ad allargare la ricerca, oppure pubblica tu il primo annuncio per questa città o categoria: è gratis e richiede pochi minuti."
-                    : "Siamo agli inizi e gli annunci arrivano direttamente dagli utenti. Pubblica gratis il tuo e fatti trovare nella tua città."}
+                  {adsError
+                    ? "Non siamo riusciti a caricare gli annunci. Riprova tra poco."
+                    : hasActiveFilters
+                      ? "Prova ad allargare la ricerca, oppure pubblica tu il primo annuncio per questa città o categoria: è gratis e richiede pochi minuti."
+                      : "Siamo agli inizi e gli annunci arrivano direttamente dagli utenti. Pubblica gratis il tuo e fatti trovare nella tua città."}
                 </p>
                 <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                  <Button className="gap-2" onClick={currentUser ? openPublish : () => setAuthModal("register")}>
-                    <Plus className="h-4 w-4" /> Pubblica gratis
-                  </Button>
+                  {adsError ? (
+                    <Button className="gap-2" onClick={() => setAdsReloadKey((key) => key + 1)}>
+                      Riprova
+                    </Button>
+                  ) : (
+                    <Button className="gap-2" onClick={currentUser ? openPublish : () => setAuthModal("register")}>
+                      <Plus className="h-4 w-4" /> Pubblica gratis
+                    </Button>
+                  )}
                   {hasActiveFilters && (
                     <Button variant="outline" onClick={() => { resetFilters(); navigate("/"); }}>
                       Mostra tutti gli annunci
@@ -1337,7 +1357,7 @@ export default function Home({
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
-                {filteredAds.map((ad) => {
+                {ads.map((ad) => {
                 const boosted = isAdPromoted(ad);
                 const isSaved = savedAds.includes(ad.id);
                 return (
@@ -1448,7 +1468,7 @@ export default function Home({
             )}
 
             {/* PAGINAZIONE - Carica altri */}
-            {!loading && filteredAds.length > 0 && hasMore && !searchTerm && !categoryFilter && !selectedCity && (
+            {!loading && ads.length > 0 && hasMore && (
               <div className="flex justify-center mt-8">
                 <Button variant="outline" size="lg" onClick={loadMore} disabled={loadingMore} className="gap-2">
                   {loadingMore ? (
@@ -1664,25 +1684,22 @@ export default function Home({
                 )}
 
                 <div className="flex gap-2">
-                  {((selectedAd as any).phone || (selectedAd as any).whatsapp) && (
-                    <Button
-                      className="flex-1 gap-2 bg-green-600 hover:bg-green-700"
-                      onClick={() => {
-                        if (!currentUser) {
-                          setSelectedAd(null);
-                          setAuthModal("login");
-                          return;
-                        }
-                        const phone = (selectedAd as any).whatsapp || (selectedAd as any).phone;
-                        const msg = `Ciao :) Ho visto il tuo profilo su incontridibakeka.com e mi hai incuriosito/a. Mi presento, sono una persona genuina in cerca di bei momenti. Se ti va, possiamo scambiare due chiacchiere e vedere se c'è feeling. Ti aspetto!`;
-                        void trackEvent("contact_open", { ad_id: selectedAd.id, city: selectedAd.city, contact_type: "whatsapp" });
-                        window.open(`https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-                      }}
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      WhatsApp
-                    </Button>
-                  )}
+                  {/* I contatti non sono nel payload pubblico: da anonimo
+                      sono mascherati, da autenticato si vedono in scheda. */}
+                  <Button
+                    className="flex-1 gap-2 bg-green-600 hover:bg-green-700"
+                    onClick={() => {
+                      if (!currentUser) {
+                        setSelectedAd(null);
+                        setAuthModal("login");
+                        return;
+                      }
+                      navigate(`/ad/${slugify(selectedAd.title)}-${selectedAd.id}`);
+                    }}
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    {currentUser ? "Vedi contatti" : "Contatti ••• — Accedi"}
+                  </Button>
                   <Button
                     variant={savedAds.includes(selectedAd.id) ? "default" : "outline"}
                     className="flex-1 gap-2"
@@ -1763,7 +1780,43 @@ export default function Home({
                   </button>
                 )}
 
-                <Button className="w-full" onClick={handleAuth} disabled={busy}>
+                {authModal === "register" && (
+                  <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={registerConsent}
+                      onChange={(e) => setRegisterConsent(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-rose-600"
+                      aria-required="true"
+                    />
+                    <span>
+                      Dichiaro di avere almeno <strong className="text-foreground">18 anni</strong>,
+                      accetto i{" "}
+                      <a
+                        href="/termini"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-rose-300 underline-offset-4 hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Termini e Condizioni
+                      </a>{" "}
+                      e ho letto la{" "}
+                      <a
+                        href="/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-rose-300 underline-offset-4 hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Privacy Policy
+                      </a>
+                      .
+                    </span>
+                  </label>
+                )}
+
+                <Button className="w-full" onClick={handleAuth} disabled={busy || (authModal === "register" && !registerConsent)}>
                   {busy ? (authModal === "forgot" ? "Invio in corso..." : "Attendi...") : authModal === "login" ? "Entra" : authModal === "register" ? "Crea account" : "Invia link di recupero"}
                 </Button>
 
@@ -2216,7 +2269,7 @@ export default function Home({
                   <h4 className="font-bold mb-4 text-foreground">Link Utili</h4>
                   <ul className="space-y-2 text-sm text-muted-foreground">
                     <li><button onClick={() => openInfoModal("chi-siamo")} className="hover:text-primary transition-colors text-left">Chi Siamo</button></li>
-                    <li><button onClick={() => openInfoModal("contatti")} className="hover:text-primary transition-colors text-left">Contatti</button></li>
+                    <li><a href="/contatti" className="hover:text-primary transition-colors">Contatti</a></li>
                      <li><a href="/blog" className="hover:text-primary transition-colors">Blog</a></li>
                      <li><a href="/bacheca-incontri/" className="hover:text-primary transition-colors">Bacheca incontri</a></li>
                   </ul>
@@ -2224,9 +2277,11 @@ export default function Home({
                 <div>
                   <h4 className="font-bold mb-4 text-foreground">Legale</h4>
                   <ul className="space-y-2 text-sm text-muted-foreground">
-                    <li><button onClick={() => openInfoModal("termini")} className="hover:text-primary transition-colors text-left">Termini e Condizioni</button></li>
-                    <li><button onClick={() => openInfoModal("privacy")} className="hover:text-primary transition-colors text-left">Privacy Policy</button></li>
-                    <li><button onClick={() => openInfoModal("cookie")} className="hover:text-primary transition-colors text-left">Cookie Policy</button></li>
+                    <li><a href="/termini" className="hover:text-primary transition-colors">Termini e Condizioni</a></li>
+                    <li><a href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+                    <li><a href="/cookie-policy" className="hover:text-primary transition-colors">Cookie Policy</a></li>
+                    <li><a href="/contatti" className="hover:text-primary transition-colors">Contatti</a></li>
+                    <li><button onClick={openCookiePreferences} className="hover:text-primary transition-colors text-left">Preferenze cookie</button></li>
                   </ul>
                 </div>
                 <div>
