@@ -3,8 +3,17 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import {
+  COOKIE_CONSENT_EVENT,
+  hasAgeConsent,
+  hasAnalyticsConsent,
+  isLegalPath,
+  type CookieConsent,
+} from "@/lib/consent";
+import AgeGate from "./components/AgeGate";
+import CookieConsentBanner from "./components/CookieConsent";
 
 const Home = lazy(() => import("./pages/Home"));
 const CityPage = lazy(() => import("./pages/CityPage"));
@@ -19,6 +28,20 @@ const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const RecuperaPassword = lazy(() => import("./pages/RecuperaPassword"));
+const LegalPage = lazy(() => import("./pages/Legal"));
+
+function PrivacyPage() {
+  return <LegalPage page="privacy" />;
+}
+function TerminiPage() {
+  return <LegalPage page="termini" />;
+}
+function CookiePolicyPage() {
+  return <LegalPage page="cookie-policy" />;
+}
+function ContattiPage() {
+  return <LegalPage page="contatti" />;
+}
 
 const ROUTER_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -45,14 +68,42 @@ function HomePage() {
 
 function ConversionTracker() {
   const [location] = useLocation();
+  const [analyticsAllowed, setAnalyticsAllowed] = useState(hasAnalyticsConsent);
+  const lastTracked = useRef<string | null>(null);
+
+  // Gli analytics partono solo dopo il consenso: se l'utente accetta dal
+  // banner, la page_view della pagina corrente viene inviata in quel momento.
   useEffect(() => {
+    const onConsent = (event: Event) => {
+      const detail = (event as CustomEvent<CookieConsent>).detail;
+      setAnalyticsAllowed(detail?.choice === "analytics");
+    };
+    window.addEventListener(COOKIE_CONSENT_EVENT, onConsent);
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, onConsent);
+  }, []);
+
+  useEffect(() => {
+    if (!analyticsAllowed) return;
+    if (lastTracked.current === location) return;
+    lastTracked.current = location;
     void trackEvent("page_view");
-  }, [location]);
+  }, [location, analyticsAllowed]);
+
   return null;
 }
 
 function Router() {
+  const [location] = useLocation();
+  const [ageAccepted, setAgeAccepted] = useState(hasAgeConsent);
+
+  // Age gate globale 18+: blocca tutte le route tranne le pagine legali,
+  // che devono restare sempre leggibili (anche dai link del gate stesso).
+  if (!ageAccepted && !isLegalPath(location)) {
+    return <AgeGate onAccept={() => setAgeAccepted(true)} />;
+  }
+
   return (
+    <>
     <Suspense
       fallback={(
         <div className="min-h-screen bg-[#050303] px-4 py-10 text-[#fff8f0]" aria-live="polite" aria-label="Caricamento">
@@ -85,10 +136,20 @@ function Router() {
         <Route path={"/blog"} component={Blog} />
         <Route path={"/blog/:slug"} component={BlogPost} />
         <Route path={"/recupera-password"} component={RecuperaPassword} />
+        <Route path={"/privacy"} component={PrivacyPage} />
+        <Route path={"/privacy/"} component={PrivacyPage} />
+        <Route path={"/termini"} component={TerminiPage} />
+        <Route path={"/termini/"} component={TerminiPage} />
+        <Route path={"/cookie-policy"} component={CookiePolicyPage} />
+        <Route path={"/cookie-policy/"} component={CookiePolicyPage} />
+        <Route path={"/contatti"} component={ContattiPage} />
+        <Route path={"/contatti/"} component={ContattiPage} />
         <Route path={"/404"} component={NotFound} />
         <Route component={NotFound} />
       </Switch>
     </Suspense>
+    <CookieConsentBanner />
+    </>
   );
 }
 
