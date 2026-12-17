@@ -87,18 +87,18 @@ export default function Messages() {
         { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } }
       );
       const data = await res.json();
-      setMessages(data || []);
+      setMessages(Array.isArray(data) ? data : []);
       setSelectedConv(convId);
     } catch { toast.error("Errore caricamento messaggi"); }
     finally { setLoadingMessages(false); }
   }, []);
 
   useEffect(() => {
-    if (convId && convId !== selectedConv) {
+    if (convId) {
       loadConversations();
       loadMessages(convId);
     }
-  }, [convId, loadConversations, loadMessages, selectedConv]);
+  }, [convId, loadConversations, loadMessages]);
 
   useEffect(() => { loadConversations(); }, [loadConversations]);
 
@@ -167,7 +167,7 @@ export default function Messages() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 py-6">
         <div className="flex items-center justify-between mb-4">
-          <Button variant="ghost" onClick={() => selectedConv || convId ? navigate("/messages") : navigate("/")} className="gap-2">
+          <Button variant="ghost" onClick={() => { if (selectedConv || convId) { setSelectedConv(null); setMessages([]); navigate("/messages"); } else navigate("/"); }} className="gap-2">
             <ArrowLeft className="w-4 h-4" /> {selectedConv || convId ? "Torna ai messaggi" : "Home"}
           </Button>
           <div />

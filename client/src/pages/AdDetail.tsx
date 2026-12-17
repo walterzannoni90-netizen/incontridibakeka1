@@ -97,7 +97,7 @@ export default function AdDetail() {
   const [contactsLoading, setContactsLoading] = useState(false);
   const [contactsUnavailable, setContactsUnavailable] = useState(false);
 
-  const adId = currentPath.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)?.[0] || "";
+  const adId = currentPath.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?$/)?.[0] || "";
 
   const loadAd = useCallback(async () => {
     const client = supabase;

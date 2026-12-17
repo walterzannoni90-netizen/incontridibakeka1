@@ -202,6 +202,7 @@ export default function AdminPanel() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "users" | "ads" | "reports" | "transactions" | "categories">("overview");
   const [searchQuery, setSearchQuery] = useState("");
+  const [adsFilter, setAdsFilter] = useState("all");
   const [page, setPage] = useState(0);
   const [totalItems, setTotalItems] = useState(0);
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -332,6 +333,10 @@ export default function AdminPanel() {
         if (searchQuery) {
           q.or(`title.ilike.%${searchQuery}%,city.ilike.%${searchQuery}%`);
         }
+        if (adsFilter === "active") q.eq("is_active", true);
+        if (adsFilter === "inactive") q.eq("is_active", false);
+        if (adsFilter === "sponsored") q.eq("is_sponsored", true);
+        if (adsFilter === "premium") q.eq("is_premium", true);
         promises.push(q.range(page * ITEMS_PER_PAGE, (page + 1) * ITEMS_PER_PAGE - 1).then(r => {
           setAds((r.data || []) as AdRow[]);
           return r;
@@ -342,6 +347,10 @@ export default function AdminPanel() {
         if (searchQuery) {
           countQ.or(`title.ilike.%${searchQuery}%,city.ilike.%${searchQuery}%`);
         }
+        if (adsFilter === "active") countQ.eq("is_active", true);
+        if (adsFilter === "inactive") countQ.eq("is_active", false);
+        if (adsFilter === "sponsored") countQ.eq("is_sponsored", true);
+        if (adsFilter === "premium") countQ.eq("is_premium", true);
         promises.push(countQ.then(r => setTotalItems(r.count ?? 0)));
       }
 
@@ -404,7 +413,7 @@ export default function AdminPanel() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, searchQuery, page]);
+  }, [activeTab, searchQuery, page, adsFilter]);
 
   useEffect(() => {
     if (isAdmin) loadData();
@@ -931,7 +940,7 @@ export default function AdminPanel() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="max-w-md"
                   />
-                  <Select value="all" onValueChange={() => {}}>
+                  <Select value={adsFilter} onValueChange={(v) => { setAdsFilter(v); setPage(0); }}>
                     <SelectTrigger className="w-36">
                       <SelectValue placeholder="Tutti" />
                     </SelectTrigger>
@@ -1060,9 +1069,11 @@ export default function AdminPanel() {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => {
-                                const ad = ads.find(a => a.id === report.ad_id);
-                                if (ad) toggleAdStatus(ad.id, ad.is_active);
+                              onClick={async () => {
+                                if (!supabase || !report.ad_id) return;
+                                const { error } = await supabase.from("ads").update({ is_active: false }).eq("id", report.ad_id);
+                                if (error) toast.error(error.message || "Errore disattivazione");
+                                else { toast.success("Annuncio disattivato"); loadData(); }
                               }}
                             >
                               <Ban className="w-4 h-4 mr-1" />
