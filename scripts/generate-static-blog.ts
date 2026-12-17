@@ -117,7 +117,7 @@ function documentShell({
   <title>${htmlEscape(title)}</title>
   <meta name="description" content="${htmlEscape(description.slice(0, 160))}">
   <meta name="robots" content="index,follow,max-image-preview:large"><meta name="rating" content="adult"><meta name="theme-color" content="#e11d48">
-  <link rel="canonical" href="${canonical}"><link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="canonical" href="${canonical}"><link rel="icon" href="/logo.svg?v=2" type="image/svg+xml">
   <meta property="og:type" content="${type}"><meta property="og:site_name" content="Incontri di Bakeka"><meta property="og:locale" content="it_IT">
   <meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description.slice(0, 160))}">
   <meta property="og:url" content="${canonical}"><meta property="og:image" content="${SOCIAL_IMAGE}">
@@ -126,7 +126,7 @@ function documentShell({
   <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>
   <style>${sharedStyles}</style>
 </head><body>
-  <header class="wrap topbar"><a class="brand" href="/"><img src="/logo.svg" alt=""><span>Incontri di Bakeka</span></a><nav class="nav" aria-label="Principale"><a href="/">Annunci</a><a href="/blog/">Blog</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica</a></nav></header>
+  <header class="wrap topbar"><a class="brand" href="/"><img src="/logo.svg?v=2" alt=""><span>Incontri di Bakeka</span></a><nav class="nav" aria-label="Principale"><a href="/">Annunci</a><a href="/blog/">Blog</a><a href="/bacheca-incontri/">Come funziona</a><a href="/pubblica-annuncio/">Pubblica</a></nav></header>
   ${body}
   <footer><div class="wrap">Contenuti destinati esclusivamente a maggiorenni · © 2026 Incontri di Bakeka</div></footer>
 </body></html>`;
@@ -160,7 +160,7 @@ function articlePage(article: BlogArticle): string {
     publisher: {
       "@type": "Organization",
       name: "Incontri di Bakeka",
-      logo: { "@type": "ImageObject", url: `${BASE_URL}/logo.svg` },
+      logo: { "@type": "ImageObject", url: `${BASE_URL}/logo.svg?v=2` },
     },
   };
   const body = `<section class="hero"><div class="wrap"><span class="eyebrow">${htmlEscape(article.categoryTitle)}</span><h1>${htmlEscape(article.title)}</h1><p>${htmlEscape(article.excerpt)}</p><div class="meta"><span>Pubblicato il ${htmlEscape(article.date)}</span><span>Guida ufficiale della piattaforma</span></div></div></section>
