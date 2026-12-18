@@ -14,6 +14,7 @@ import {
 } from "@/lib/consent";
 import AgeGate from "./components/AgeGate";
 import CookieConsentBanner from "./components/CookieConsent";
+import ChristmasTheme from "./components/ChristmasTheme";
 
 const Home = lazy(() => import("./pages/Home"));
 const CityPage = lazy(() => import("./pages/CityPage"));
@@ -160,6 +161,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <ChristmasTheme />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

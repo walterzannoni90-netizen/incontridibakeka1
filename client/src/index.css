@@ -246,3 +246,58 @@ button:not(:disabled):active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ===== TEMA NATALIZIO (1 dic – 6 gen, vedi lib/christmas.ts) ===== */
+/* Ghirlanda di luci: filo + lampadine rosse/oro (qualche verde), fissa in
+   alto sopra l'header, mai intercetta tocchi o click. */
+.bakeka-garland{
+  position:fixed;top:0;left:0;right:0;height:16px;z-index:60;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:0 6px;pointer-events:none;overflow:hidden;
+}
+.bakeka-garland::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  background:
+    repeating-linear-gradient(90deg, rgba(47,158,110,.55) 0 7px, rgba(20,60,40,.55) 7px 14px);
+  border-bottom:1px solid rgba(212,175,55,.35);
+}
+.bakeka-bulb{
+  position:relative;flex:0 0 auto;width:6px;height:8px;margin-top:5px;
+  border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  background:var(--bulb);
+  box-shadow:0 0 6px 1px var(--bulb),0 0 14px 2px color-mix(in srgb,var(--bulb) 55%,transparent);
+  animation:bakeka-twinkle 1.9s ease-in-out infinite alternate;
+}
+.bakeka-bulb::before{
+  content:"";position:absolute;top:-4px;left:50%;width:3px;height:4px;
+  transform:translateX(-50%);background:#3a2a1c;border-radius:1px;
+}
+@keyframes bakeka-twinkle{
+  from{opacity:.45;filter:brightness(.75)}
+  to{opacity:1;filter:brightness(1.25)}
+}
+/* Neve: solo transform/opacity, compositata dal browser, zero layout. */
+.bakeka-snow{
+  position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;
+  contain:strict;
+}
+.bakeka-flake{
+  position:absolute;top:-2vh;border-radius:9999px;background:#fff8f0;
+  box-shadow:0 0 4px rgba(255,248,240,.8);
+  animation-name:bakeka-snowfall;animation-timing-function:linear;
+  animation-iteration-count:infinite;will-change:transform;
+}
+@keyframes bakeka-snowfall{
+  0%{transform:translate3d(0,-2vh,0)}
+  50%{transform:translate3d(var(--sway,20px),52vh,0)}
+  100%{transform:translate3d(calc(var(--sway,20px) * -0.6),104vh,0)}
+}
+/* Mobile: metà fiocchi e lampadine più rade, leggibilità prima di tutto. */
+@media (max-width:767px){
+  .bakeka-flake:nth-child(even){display:none}
+  .bakeka-bulb:nth-child(even){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .bakeka-snow{display:none}
+  .bakeka-bulb{animation:none;opacity:.9}
+}
