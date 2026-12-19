@@ -6,7 +6,7 @@ import { openCookiePreferences } from "@/lib/consent";
 export type LegalPageId = "privacy" | "termini" | "cookie-policy" | "contatti";
 
 const INSTAGRAM_URL = "https://www.instagram.com/incontridibakeka/";
-const LAST_UPDATED = "17 dicembre 2026";
+const LAST_UPDATED = "19 dicembre 2026";
 
 interface Section {
   heading: string;
@@ -171,7 +171,13 @@ const CONTENT: Record<LegalPageId, LegalContent> = {
       {
         heading: "Proprietà intellettuale",
         paragraphs: [
-          "Marchio, grafica e contenuti del sito (esclusi gli annunci degli utenti) appartengono a Incontri di Bakeka o ai rispettivi titolari. Pubblicando un annuncio ci concedi una licenza gratuita e non esclusiva per mostrarlo sul sito e promuoverlo nei canali del servizio, finché l'annuncio resta pubblicato.",
+          "Marchio, grafica e contenuti del sito (esclusi gli annunci degli utenti) appartengono a Incontri di Bakeka o ai rispettivi titolari. Pubblicando un annuncio ci concedi una licenza gratuita e non esclusiva per mostrarlo sul sito e promuoverlo nei canali del servizio, finché l'annuncio resta pubblicato. Per proteggere gli annunci dalla copia non autorizzata, sulle fotografie caricate può essere applicata la firma «incontridibakeka.com».",
+        ],
+      },
+      {
+        heading: "Divieto di copia e raccolta automatica",
+        paragraphs: [
+          "Senza il nostro permesso scritto, e salvo che si tratti del tuo stesso annuncio, è vietato copiare, ripubblicare o riutilizzare su altri siti o servizi annunci, fotografie, testi o recapiti presenti su Incontri di Bakeka. È altresì vietato raccoglierli in modo automatico o sistematico, anche tramite scraping, bot, feed o strumenti analoghi, e rimuovere, coprire o alterare la firma «incontridibakeka.com» applicata alle fotografie. Restano fermi i diritti dei singoli utenti sui propri contenuti e gli usi consentiti dalla legge.",
         ],
       },
       {
