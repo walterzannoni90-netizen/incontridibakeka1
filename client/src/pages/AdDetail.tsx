@@ -12,6 +12,7 @@ import {
 } from "@/lib/ads-search";
 import { useRouter } from "@/hooks/useRouter";
 import SitePromoBanner from "@/components/SitePromoBanner";
+import AdPhotoWatermark from "@/components/AdPhotoWatermark";
 import { trackEvent } from "@/lib/analytics";
 import { canonicalUrl, replaceJsonLd, setPageMetadata } from "@/lib/seo";
 import {
@@ -314,7 +315,7 @@ export default function AdDetail() {
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl" />
           {/* Images migliorato */}
           <div className="animate-fade-up">
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-muted mb-4 group shadow-lg">
+            <div className="@container relative aspect-[4/3] rounded-2xl overflow-hidden bg-muted mb-4 group shadow-lg">
               {allImages.length > 0 ? (
                 <>
                   <img
@@ -329,25 +330,26 @@ export default function AdDetail() {
                       setLightboxOpen(true);
                     }}
                   />
-                  {!photoBlurred && <button type="button" onClick={() => setLightboxOpen(true)} className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur transition hover:scale-105 hover:bg-black/80" aria-label="Ingrandisci foto">
+                  <AdPhotoWatermark variant="detail" />
+                  {!photoBlurred && <button type="button" onClick={() => setLightboxOpen(true)} className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur transition hover:scale-105 hover:bg-black/80" aria-label="Ingrandisci foto">
                     <Maximize2 className="h-5 w-5" />
                   </button>}
-                  {photoBlurred && <button type="button" className="absolute inset-0 flex items-center justify-center bg-black/30" onClick={() => setPhotoRevealed(true)} aria-label="Mostra la foto"><span className="rounded-full bg-black/70 px-4 py-2 text-sm font-bold text-white">Tocca per vedere la foto</span></button>}
+                  {photoBlurred && <button type="button" className="absolute inset-0 z-[6] flex items-center justify-center bg-black/30" onClick={() => setPhotoRevealed(true)} aria-label="Mostra la foto"><span className="rounded-full bg-black/70 px-4 py-2 text-sm font-bold text-white">Tocca per vedere la foto</span></button>}
                   {allImages.length > 1 && (
                     <>
                       <button
                         onClick={() => setCurrentImage(i => Math.max(0, i - 1))}
-                        className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70"
+                        className="absolute left-2 top-1/2 z-10 h-9 w-9 -translate-y-1/2 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70"
                       >
                         <ChevronLeft className="w-5 h-5" />
                       </button>
                       <button
                         onClick={() => setCurrentImage(i => Math.min(allImages.length - 1, i + 1))}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70"
+                        className="absolute right-2 top-1/2 z-10 h-9 w-9 -translate-y-1/2 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70"
                       >
                         <ChevronRight className="w-5 h-5" />
                       </button>
-                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/60 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm">
+                      <div className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 bg-black/60 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm">
                         {currentImage + 1} / {allImages.length}
                       </div>
                     </>
@@ -359,17 +361,17 @@ export default function AdDetail() {
                 </div>
               )}
               {premiumActive && (
-                <Badge className="absolute top-3 left-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 shadow-lg">
+                <Badge className="absolute left-3 top-3 z-10 bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 shadow-lg">
                   <Crown className="w-3 h-3 mr-1" /> Premium
                 </Badge>
               )}
               {vetrinaActive && (
-                <Badge className="absolute top-3 right-3 bg-gradient-to-r from-red-500 to-amber-600 text-white border-0 shadow-lg">
+                <Badge className="absolute right-3 top-3 z-10 bg-gradient-to-r from-red-500 to-amber-600 text-white border-0 shadow-lg">
                   <Zap className="w-3 h-3 mr-1" /> In Vetrina
                 </Badge>
               )}
               {ad.is_verified && (
-                <Badge className="absolute bottom-3 left-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-0 shadow-lg">
+                <Badge className="absolute bottom-3 left-3 z-10 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-0 shadow-lg">
                   <CheckCircle2 className="w-3 h-3 mr-1" /> Verificato
                 </Badge>
               )}
@@ -381,11 +383,12 @@ export default function AdDetail() {
                   <button
                     key={idx}
                     onClick={() => setCurrentImage(idx)}
-                    className={`w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-all duration-200 hover:opacity-90 ${
+                    className={`@container relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-all duration-200 hover:opacity-90 ${
                       idx === currentImage ? "border-primary ring-1 ring-primary/30 scale-105" : "border-border opacity-70 hover:opacity-100"
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img src={img} alt="" className="h-full w-full object-cover" />
+                    <AdPhotoWatermark variant="thumb" />
                   </button>
                 ))}
               </div>
@@ -664,7 +667,10 @@ export default function AdDetail() {
           <button type="button" onClick={() => setLightboxOpen(false)} className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25" aria-label="Chiudi foto">
             <X className="h-6 w-6" />
           </button>
-          <img src={allImages[currentImage]} alt={`${ad.title} - foto ${currentImage + 1}`} className="max-h-[90vh] max-w-[96vw] select-none object-contain" onClick={(event) => event.stopPropagation()} />
+          <span className="@container relative inline-block max-h-[90vh] max-w-[96vw]" onClick={(event) => event.stopPropagation()}>
+            <img src={allImages[currentImage]} alt={`${ad.title} - foto ${currentImage + 1}`} className="max-h-[90vh] max-w-[96vw] select-none object-contain" />
+            <AdPhotoWatermark variant="lightbox" />
+          </span>
           {allImages.length > 1 && (
             <>
               <button type="button" onClick={(event) => { event.stopPropagation(); setCurrentImage(i => i === 0 ? allImages.length - 1 : i - 1); }} className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 md:left-8" aria-label="Foto precedente">
@@ -673,7 +679,7 @@ export default function AdDetail() {
               <button type="button" onClick={(event) => { event.stopPropagation(); setCurrentImage(i => i === allImages.length - 1 ? 0 : i + 1); }} className="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 md:right-8" aria-label="Foto successiva">
                 <ChevronRight className="h-7 w-7" />
               </button>
-              <div className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-4 py-2 text-sm font-bold text-white">
+              <div className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/60 px-4 py-2 text-sm font-bold text-white">
                 {currentImage + 1} / {allImages.length}
               </div>
             </>

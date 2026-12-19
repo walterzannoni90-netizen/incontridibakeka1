@@ -12,6 +12,7 @@ import {
   type PublicAd,
 } from "@/lib/ads-search";
 import RotatingPromoBanner from "@/components/RotatingPromoBanner";
+import AdPhotoWatermark from "@/components/AdPhotoWatermark";
 import {
   adPath,
   breadcrumbJsonLd,
@@ -502,12 +503,15 @@ export default function CategoryPage() {
                             className="group block h-full overflow-hidden rounded-3xl border border-rose-500/20 bg-[#171010] shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                           >
                             {image && (
-                              <img
-                                src={image}
-                                alt={ad.title}
-                                loading="lazy"
-                                className="aspect-[4/3] w-full object-cover"
-                              />
+                              <span className="@container relative block overflow-hidden">
+                                <img
+                                  src={image}
+                                  alt={ad.title}
+                                  loading="lazy"
+                                  className="aspect-[4/3] w-full object-cover"
+                                />
+                                <AdPhotoWatermark />
+                              </span>
                             )}
                             <div className="p-5">
                               <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-amber-300">

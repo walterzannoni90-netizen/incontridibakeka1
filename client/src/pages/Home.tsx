@@ -18,6 +18,8 @@ import SafetyGuidePromo from "@/components/SafetyGuidePromo";
 import { trackEvent } from "@/lib/analytics";
 import { openCookiePreferences } from "@/lib/consent";
 import BoostConfirmDialog, { type PendingBoost } from "@/components/BoostConfirmDialog";
+import AdPhotoWatermark from "@/components/AdPhotoWatermark";
+import { watermarkAdPhotos } from "@/lib/ad-photo-watermark";
 import { CATEGORIES } from "@/data/categories";
 import { setPageMetadata } from "@/lib/seo";
 import {
@@ -382,7 +384,8 @@ export default function Home({
     const token = session?.session?.access_token;
     if (!token) throw new Error("Utente non autenticato");
     const urls: string[] = [];
-    for (const file of files) {
+    const watermarkedFiles = await watermarkAdPhotos(files);
+    for (const file of watermarkedFiles) {
       const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
       const path = `${currentUser?.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const res = await fetch(`${SUPABASE_URL}/storage/v1/object/ads/${path}`, {
@@ -1368,8 +1371,9 @@ export default function Home({
                   } ${isAdPromoted(ad) ? "ring-1 ring-primary/30" : ""} hover:shadow-2xl hover:-translate-y-1.5`}
                   onClick={() => navigate(`/ad/${slugify(ad.title)}-${ad.id}`)}
                 >
-                    <div className="relative h-44 overflow-hidden bg-gradient-to-br from-primary/20 to-red-300/20 md:h-64">
+                    <div className="@container relative h-44 overflow-hidden bg-gradient-to-br from-primary/20 to-red-300/20 md:h-64">
                       {ad.image ? (
+                        <>
                         <img
                           src={ad.image}
                           alt={`Foto dell'annuncio “${ad.title}”${ad.city ? ` a ${ad.city}` : ""}`}
@@ -1379,6 +1383,8 @@ export default function Home({
                           loading="lazy"
                           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                         />
+                        <AdPhotoWatermark />
+                        </>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-4xl md:text-5xl transition-transform duration-500 group-hover:scale-110">
                           {ad.category === "uomo-cerca-donna" ? "👨" : ad.category === "trans" ? "⚧️" : "👤"}
@@ -1386,7 +1392,7 @@ export default function Home({
                       )}
                       {/* Lock overlay migliorato */}
                       {!boosted && ad.image && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 group-hover:opacity-90">
+                        <div className="absolute inset-0 z-[6] flex flex-col items-center justify-center bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 group-hover:opacity-90">
                           <div className="bg-black/70 text-white px-3 py-1.5 rounded-full text-[10px] md:text-xs font-bold flex items-center gap-1.5 backdrop-blur-sm shadow-lg animate-float">
                             <Lock className="w-3 h-3" /> Annuncio Premium
                           </div>
@@ -1397,22 +1403,22 @@ export default function Home({
                       )}
                       {/* Badge sponsorizzati/premium migliorati */}
                       {isVetrinaActive(ad) && (
-                        <div className="absolute top-2 right-2 bg-gradient-to-r from-accent to-amber-600 text-white px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold shadow-lg flex items-center gap-1">
+                        <div className="absolute right-2 top-2 z-10 bg-gradient-to-r from-accent to-amber-600 text-white px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold shadow-lg flex items-center gap-1">
                           <Star className="w-3 h-3 fill-white" /> SuperTop
                         </div>
                       )}
                       {isPremiumActive(ad) && (
-                        <div className="absolute top-2 right-2 bg-gradient-to-r from-primary to-red-600 text-white px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold shadow-lg flex items-center gap-1">
+                        <div className="absolute right-2 top-2 z-10 bg-gradient-to-r from-primary to-red-600 text-white px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold shadow-lg flex items-center gap-1">
                           <Crown className="w-3 h-3" /> Premium
                         </div>
                       )}
                       {ad.is_verified && (
-                        <div className="absolute top-2 left-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white px-2 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shadow-lg">
+                        <div className="absolute left-2 top-2 z-10 bg-gradient-to-r from-green-500 to-emerald-600 text-white px-2 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shadow-lg">
                           <CheckCircle2 className="w-3 h-3" /> Verificato
                         </div>
                       )}
                       <button
-                        className={`absolute bottom-2 right-2 rounded-full p-2 shadow-lg transition-all duration-300 active:scale-90 hover:scale-110 ${
+                        className={`absolute bottom-2 right-2 z-10 rounded-full p-2 shadow-lg transition-all duration-300 active:scale-90 hover:scale-110 ${
                           isSaved ? "bg-primary text-primary-foreground scale-110" : "bg-white/90 hover:bg-[#171010] text-primary backdrop-blur-sm"
                         }`}
                         onClick={(e) => {
@@ -1667,12 +1673,15 @@ export default function Home({
                 </div>
 
                 {selectedAd.image && (
-                  <img
-                    src={selectedAd.image}
-                    alt={`Foto dell'annuncio “${selectedAd.title}”`}
-                    loading="lazy"
-                    className="w-full h-64 object-cover rounded-lg mb-4"
-                  />
+                  <div className="@container relative mb-4 overflow-hidden rounded-lg">
+                    <img
+                      src={selectedAd.image}
+                      alt={`Foto dell'annuncio “${selectedAd.title}”`}
+                      loading="lazy"
+                      className="h-64 w-full object-cover"
+                    />
+                    <AdPhotoWatermark variant="detail" />
+                  </div>
                 )}
 
                 <p className="text-foreground mb-4">{selectedAd.description}</p>
@@ -1893,7 +1902,7 @@ export default function Home({
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       multiple={false}
                       className="hidden"
                       onChange={handlePhotoSelect}
@@ -1901,18 +1910,19 @@ export default function Home({
                     {photoPreviewUrls.length > 0 && (
                       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-3">
                         {photoPreviewUrls.map((url, idx) => (
-                          <div key={idx} className="relative group aspect-square rounded-lg overflow-hidden border border-border">
+                          <div key={idx} className="@container relative group aspect-square rounded-lg overflow-hidden border border-border">
                             <img src={url} alt={`anteprima ${idx + 1}`} className="w-full h-full object-cover" />
+                            <AdPhotoWatermark variant="thumb" />
                             <button
                               type="button"
                               onClick={() => removePhoto(idx)}
-                              className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center bg-red-600 hover:bg-red-700 text-white rounded-full shadow-lg transition-transform hover:scale-110"
+                              className="absolute right-1.5 top-1.5 z-10 flex h-8 w-8 items-center justify-center bg-red-600 hover:bg-red-700 text-white rounded-full shadow-lg transition-transform hover:scale-110"
                               aria-label="Rimuovi foto"
                             >
                               <X className="w-4 h-4" />
                             </button>
                             {idx === 0 && (
-                              <span className="absolute bottom-1 left-1 bg-primary text-primary-foreground text-[9px] px-1.5 py-0.5 rounded font-bold">Principale</span>
+                              <span className="absolute bottom-1 left-1 z-10 bg-primary text-primary-foreground text-[9px] px-1.5 py-0.5 rounded font-bold">Principale</span>
                             )}
                           </div>
                         ))}

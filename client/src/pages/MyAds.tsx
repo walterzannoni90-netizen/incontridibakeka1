@@ -21,6 +21,8 @@ import { supabase } from "@/lib/supabaseClient";
 import { purchaseBoost } from "@/lib/boost";
 import PageIntro from "@/components/PageIntro";
 import AdPhotoEditor from "@/components/AdPhotoEditor";
+import AdPhotoWatermark from "@/components/AdPhotoWatermark";
+import { watermarkAdPhotos } from "@/lib/ad-photo-watermark";
 import BoostConfirmDialog, { type PendingBoost } from "@/components/BoostConfirmDialog";
 import {
   ArrowLeft, Eye, Crown, Store, Pencil, Trash2, Plus, Loader2, Zap, Coins, Clock, Sparkles, Rocket, CheckCircle2
@@ -170,7 +172,8 @@ export default function MyAds() {
       const uploadedUrls: string[] = [];
       if (editPhotos.length > 0) {
         setEditUploading(true);
-        for (const file of editPhotos) {
+        const watermarkedFiles = await watermarkAdPhotos(editPhotos);
+        for (const file of watermarkedFiles) {
           const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
           const path = `${user?.id}/edit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
           const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/ads/${path}`, {
@@ -291,9 +294,9 @@ export default function MyAds() {
               const isBoosted = !!boostActive;
               return (
                 <Card key={ad.id} className="group overflow-hidden rounded-2xl border-border/70 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-950/10">
-                  <div className="relative aspect-video bg-muted">
+                  <div className="@container relative aspect-video bg-muted">
                     {ad.image ? (
-                      <img src={ad.image} alt={ad.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <><img src={ad.image} alt={ad.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /><AdPhotoWatermark /></>
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm">
                         Nessuna immagine
